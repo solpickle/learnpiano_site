@@ -1,6 +1,6 @@
 const plan = [
   ["keyboard", "Meet the Keyboard", "Navigate the keyboard confidently and begin using both hands.", [
-    ["The repeating pattern of piano keys", "Recognise groups of two and three black keys as landmarks across the keyboard."],
+    ["The Repeating Pattern of Piano Keys", "Recognise groups of two and three black keys as landmarks across the keyboard."],
     ["Note names, octaves and Middle C", "Find named notes and understand how the same note name repeats in different octaves."],
     ["Finger numbering, posture and relaxed hands", "Use standard finger numbers and find a comfortable, unforced playing position."],
     ["Your first five-finger pattern", "Explore a small five-note position with relaxed, deliberate movement."],
@@ -67,24 +67,33 @@ const plan = [
   ]],
 ];
 
-export const chapters = plan.map(([id, title, objective, outline], index) => ({
-  id,
-  number: index + 1,
-  title,
-  objective,
-  status: "planned",
-  lessonIds: outline.map((_, lessonIndex) => `${id}-${String(lessonIndex + 1).padStart(2, "0")}`),
+const publishedLessonIds = new Set(["keyboard-01"]);
+
+export const lessons = plan.flatMap(([chapterId, , , outline]) => outline.map(([title, objective], index) => {
+  const id = `${chapterId}-${String(index + 1).padStart(2, "0")}`;
+  const status = publishedLessonIds.has(id) ? "published" : "planned";
+  return {
+    id,
+    chapterId,
+    number: index + 1,
+    title,
+    objective,
+    status,
+    duration: id === "keyboard-01" ? "5–7 minutes" : "5–15 minutes",
+  };
 }));
 
-export const lessons = plan.flatMap(([chapterId, , , outline]) => outline.map(([title, objective], index) => ({
-  id: `${chapterId}-${String(index + 1).padStart(2, "0")}`,
-  chapterId,
-  number: index + 1,
-  title,
-  objective,
-  status: "planned",
-  duration: "5–15 minutes",
-})));
+export const chapters = plan.map(([id, title, objective, outline], index) => {
+  const lessonIds = outline.map((_, lessonIndex) => `${id}-${String(lessonIndex + 1).padStart(2, "0")}`);
+  return {
+    id,
+    number: index + 1,
+    title,
+    objective,
+    status: lessonIds.some((lessonId) => publishedLessonIds.has(lessonId)) ? "published" : "planned",
+    lessonIds,
+  };
+});
 
 export const exploreTopics = [
   { id: "keyboard", title: "Keyboard", description: "Find notes and understand how the piano is laid out." },

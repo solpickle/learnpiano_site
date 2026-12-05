@@ -1,16 +1,16 @@
 # Curriculum
 
-The course is flexible, self-paced, and concept-first. Learners receive a recommended order but may browse any chapter or published lesson; assessments never lock content. The manifest in `content/curriculum.js` is the source of truth for stable identifiers, ordering, objectives, and availability. Step 01 represents 52 planned lessons in metadata only. No full lessons are published.
+The course is flexible, self-paced, and concept-first. Learners receive a recommended order but may browse any chapter or published lesson; assessments never lock content. The manifest in `content/curriculum.js` is the source of truth for stable identifiers, ordering, objectives, and availability. The first lesson, `keyboard-01`, is published; the other 51 entries are metadata outlines and remain planned.
 
 Notation and two-hand coordination begin early in Chapter 1 and return in later chapters. Optional Indian-music comparisons may be useful for some learners, but are never assumed. Sa is a movable tonic while C is a fixed Western note name; they are not equivalent in every context.
 
-## Chapters and planned lessons
+## Chapters and lesson outlines
 
 ### 1. Meet the Keyboard
 
 **Objective:** Navigate the keyboard confidently and begin using both hands.
 
-1. The repeating pattern of piano keys
+1. **The Repeating Pattern of Piano Keys** — published. A short orientation to the repeating black-key groups, finding C, and exploring the physical keyboard.
 2. Note names, octaves and Middle C
 3. Finger numbering, posture and relaxed hands
 4. Your first five-finger pattern
@@ -93,7 +93,7 @@ Notation and two-hand coordination begin early in Chapter 1 and return in later 
 6. Creating your own arrangements
 7. Bringing everything together
 
-**Total: 7 chapters, 52 planned lessons.** This is a flexible structure, not a fixed-duration syllabus.
+**Total: 7 chapters, 52 lesson outlines (1 published, 51 planned).** This is a flexible structure, not a fixed-duration syllabus.
 
 ## Explore references
 

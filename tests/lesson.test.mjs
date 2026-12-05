@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { keyboard01 } from "../content/lessons/keyboard-01.js";
+import { getLesson } from "../content/curriculum.js";
+import { buildKeyboardDiagramModel, getKeyboardLayout } from "../src/components/keyboard-diagram.js";
+import { evaluateSelfCheck } from "../src/lesson-utils.js";
+
+test("first lesson content matches its published curriculum identity", () => {
+  assert.equal(keyboard01.id, "keyboard-01");
+  assert.equal(getLesson(keyboard01.id).status, "published");
+  assert.equal(getLesson(keyboard01.id).title, keyboard01.title);
+  assert.equal(keyboard01.sections.some(({ kind }) => kind === "practice"), true);
+  assert.equal(keyboard01.sections.some(({ kind }) => kind === "self-check"), true);
+  assert.equal(keyboard01.sections.some(({ kind }) => kind === "details"), true);
+  assert.equal(keyboard01.selfChecks.length, 2);
+});
+
+test("keyboard diagram model places black keys in correct groups and highlights C", () => {
+  const layout = getKeyboardLayout(2);
+  assert.equal(layout.whiteKeys.length, 15);
+  assert.equal(layout.blackKeys.length, 10);
+  assert.deepEqual(layout.blackKeys.slice(0, 5).map(({ left, right }) => `${left}-${right}`), ["C-D", "D-E", "F-G", "G-A", "A-B"]);
+  assert.equal(layout.blackKeys.some(({ left, right }) => `${left}-${right}` === "E-F" || `${left}-${right}` === "B-C"), false);
+  assert.deepEqual(buildKeyboardDiagramModel("notes", 2).highlightedWhiteIndices, [0, 7, 14]);
+  assert.equal(buildKeyboardDiagramModel("groups", 2).groups.length, 4);
+  assert.equal(buildKeyboardDiagramModel("patterns", 2).patterns.length, 2);
+  assert.throws(() => getKeyboardLayout(0), RangeError);
+});
+
+test("self-check gives explanatory feedback without a score", () => {
+  const question = keyboard01.selfChecks[0];
+  assert.deepEqual(evaluateSelfCheck(question, question.correctOptionId), {
+    correct: true,
+    feedback: question.explanation,
+  });
+  assert.deepEqual(evaluateSelfCheck(question, "four"), {
+    correct: false,
+    feedback: question.tryAgain,
+  });
+});

@@ -4,11 +4,11 @@
 
 LearnPiano is a calm, self-paced website for adults learning piano and the grammar of Western music. It is concept-first, connects ideas to physical piano practice, and makes room for busy lives. The guided course recommends a sequence while keeping published lessons and references open for unrestricted exploration.
 
-## Current implementation — Step 01
+## Current implementation — Steps 01 and 02
 
-Implemented locally: responsive Home, Learn, Explore, and My Learning pages; a single-source curriculum manifest with all seven chapters and 52 planned lesson outlines; expandable chapter browsing; a concise Explore reference preview; a truthful My Learning empty state; versioned local progress utilities for lesson state, course position, and bookmarks; smoke tests; and a GitHub Pages Actions workflow.
+Step 01 provides responsive Home, Learn, Explore, and My Learning pages; seven chapters and 52 lesson outlines; local progress; and the GitHub Pages workflow. Step 02 publishes `keyboard-01` with a shared lesson reader, responsive keyboard diagram, self-checks, optional music connection, bookmark and learner-selected state. Published lessons link directly from Home, Learn, and My Learning; planned lesson titles are not links. The existing progress schema and core app architecture remain in use.
 
-No full lessons are published yet. Step 01 does not implement a piano simulator, audio engine, notation renderer, metronome, MIDI, backend, or account system. See [ROADMAP.md](ROADMAP.md) for planned milestones.
+Step 02 is on the feature branch and submitted for review; it has not been merged or deployed. No piano simulator, audio engine, notation renderer, metronome, MIDI, backend, or account system is included. See [ROADMAP.md](ROADMAP.md) for current status.
 
 ## Responsive scope
 
@@ -35,6 +35,8 @@ There is no dependency installation or build step. Browser progress stays on tha
 - `index.html` — home page
 - `learn/`, `explore/`, `my-learning/` — primary destinations
 - `content/curriculum.js` — source of truth for all course and reference metadata
+- `content/lessons/` — structured lesson teaching content keyed by curriculum ID
+- `lessons/` — stable lesson URLs
 - `src/` — page controllers and progress utility
 - `styles/` — shared tokens and components plus page styles
 - `tests/` — Node built-in test-runner coverage
@@ -43,9 +45,9 @@ There is no dependency installation or build step. Browser progress stays on tha
 
 ## GitHub repository and Pages
 
-The repository is [solpickle/learnpiano_site](https://github.com/solpickle/learnpiano_site). Its intended Pages URL is `https://solpickle.github.io/learnpiano_site/`; verify Pages settings and a successful deployment before treating that URL as live. The local `origin` remote points to this repository.
+The repository is [solpickle/learnpiano_site](https://github.com/solpickle/learnpiano_site). GitHub Pages is configured to publish via Actions. The latest main deployment before this feature branch succeeded (run [47562587166](https://github.com/solpickle/learnpiano_site/actions/runs/47562587166)). The live site is [https://solpickle.github.io/learnpiano_site/](https://solpickle.github.io/learnpiano_site/). Step 02 remains an open review change and has not been deployed.
 
-To push the initial `main` commit after GitHub connectivity and CLI authentication are available:
+For repository work, authenticate with GitHub CLI and inspect the repository before pushing:
 
 ```powershell
 gh auth login --hostname github.com
@@ -55,4 +57,4 @@ git push -u origin main
 gh run list --workflow pages.yml
 ```
 
-GitHub Actions publishes `main` through `.github/workflows/pages.yml`. Enable GitHub Pages to use GitHub Actions in repository Settings → Pages, then verify the workflow run and public URL after the push.
+GitHub Actions publishes `main` through `.github/workflows/pages.yml`. After merging reviewed changes, check the workflow run and live URL before reporting deployment.

@@ -9,7 +9,9 @@ list.innerHTML = chapters.map((chapter) => {
   const count = chapter.lessonIds.length;
   const chapterDone = chapter.lessonIds.length > 0 && chapter.lessonIds.every((id) => progress.lessonStates[id] === "comfortable");
   const state = chapter.status === "published" ? (chapterDone ? "Comfortable" : "Available") : "Planned";
-  return `<li><a class="chapter-row" href="./learn/index.html#${chapter.id}"><span class="chapter-number">${String(chapter.number).padStart(2, "0")}</span><span class="chapter-label"><strong>${chapter.title}</strong><small>${count} lessons · ${state}</small></span><span class="chapter-state" aria-hidden="true">›</span></a></li>`;
+  const firstPublished = lessons.find(({ chapterId, status }) => chapterId === chapter.id && status === "published");
+  const row = `<span class="chapter-number">${String(chapter.number).padStart(2, "0")}</span><span class="chapter-label"><strong>${chapter.title}</strong><small>${count} lessons · ${state}</small></span>${firstPublished ? `<span class="chapter-state" aria-hidden="true">›</span>` : ""}`;
+  return `<li>${firstPublished ? `<a class="chapter-row" href="./lessons/${firstPublished.id}/">${row}</a>` : `<div class="chapter-row is-planned">${row}</div>`}</li>`;
 }).join("");
 
 document.querySelector("#explore-preview").innerHTML = exploreTopics.filter(({ id }) => ["keyboard", "chords", "notation", "rhythm"].includes(id)).map((topic) => `<li><span aria-hidden="true">♪</span><div><strong>${topic.title}</strong><small>Coming later</small></div></li>`).join("");
@@ -27,7 +29,7 @@ if (progress.coursePosition && availableCount > 0) {
     indicator.textContent = `${explored} of ${chapterLessons.length} lessons explored`;
     indicator.hidden = false;
     const link = document.querySelector("#journey-card");
-    link.href = `./learn/index.html#${chapter.id}`;
+    link.href = `./lessons/${lesson.id}/`;
     link.setAttribute("aria-label", `Continue learning: ${lesson.title}`);
   }
 }

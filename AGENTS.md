@@ -1,6 +1,6 @@
 # LearnPiano project guide
 
-Future agents must read this file and `ROADMAP.md` before making changes. Only Step 01 is approved initially. Do not jump ahead to a later step without explicit user approval.
+Future agents must read this file and `ROADMAP.md` before making changes. Implement only the currently approved step. Step 02 establishes one reusable lesson reader and publishes `keyboard-01`; stop before beginning Step 03 without explicit user approval.
 
 ## Permanent product principles
 
@@ -30,10 +30,10 @@ This is a lightweight educational website, not a DAW, piano simulator, or music-
 
 - Use semantic HTML, modern CSS, vanilla JavaScript ES modules, structured data modules, browser localStorage, GitHub Actions, GitHub Pages, and Node's built-in test runner.
 - Do not add React, Vue, Angular, TypeScript build pipelines, backend services, authentication, or third-party dependencies without explicit need and approval.
-- Keep curriculum separate from rendering. Use relative paths that work under the `/learn_piano/` Pages subpath.
+- Keep curriculum and lesson content separate from rendering. Use relative paths that work under the `/learnpiano_site/` Pages subpath.
 - Version and validate localStorage data. Gracefully handle unavailable or corrupted storage. Do not add accounts, cloud sync, analytics, or fake activity.
 - Keep the guided-course resume position separate from temporary exploration. Support lesson states and bookmarks in the small progress utility.
-- Build future keyboard, audio, notation, and practice visuals as simple replaceable components when an approved lesson requires them. Do not implement them in Step 01.
+- Build keyboard, audio, notation, and practice visuals as simple replaceable components only when an approved lesson requires them. The Step 02 keyboard diagram is a static, accessible SVG; do not add a piano engine, audio engine, MIDI, notation renderer, or unnecessary dependencies.
 
 ## Design system and responsive requirements
 
@@ -47,17 +47,18 @@ This is a lightweight educational website, not a DAW, piano simulator, or music-
 
 ## Curriculum and teaching structure
 
-- The curriculum has seven chapters and 52 planned lesson outlines. Titles, objectives, order, and availability in `content/curriculum.js` are the single source of truth.
-- Step 01 does not author full lessons. Unpublished lessons must be clearly labelled planned and must not look like broken or locked links.
+- The curriculum has seven chapters and 52 lesson outlines. Titles, objectives, order, and availability in `content/curriculum.js` are the single source of truth. Lesson prose belongs in separate `content/lessons/` modules.
+- Only published lessons are navigable. Planned lesson titles remain plain text and are labelled planned; do not create dead or locked links.
+- Share one data-driven lesson renderer. A lesson may use an optional diagram, listening prompt, practice, self-check, reflection, bookmark, and next-lesson cue; omit sections that do not help teach the idea.
 - Future lessons generally follow Discover, Understand, See and Hear, Try on Piano, Reflect, Continue. This is a flexible teaching guide, not a required UI template.
 - Target about 5–15 minutes of reading and exploration for most lessons; physical practice can take as long as the learner wishes.
 - Use original or appropriately licensed examples. Introduce notation gradually. Keep left/right hand visuals consistent and never rely on color alone to distinguish hands. Keep future SVG/HTML diagrams readable on mobile and support reduced motion.
 
 ## Scope boundaries
 
-Step 01 is the standalone foundation, homepage, four destinations, browsable seven-chapter/52-lesson manifest, Explore introduction, My Learning empty state, versioned progress utility, documentation, tests, and Pages workflow. Only Step 01 is approved at the start.
+Step 01 provides the standalone foundation, homepage, four destinations, seven-chapter/52-lesson manifest, Explore introduction, My Learning state, versioned progress utility, documentation, tests, and Pages workflow. Step 02 adds the first real lesson and reusable reader. Do not implement later curriculum lessons or speculative music systems without approval.
 
-Out of scope for Step 01: full lessons, interactive piano simulator, Web Audio or sampled piano, notation rendering libraries, complex animation, MIDI, microphone input, performance scoring, metronome, chord/scale engine, authentication, backend/cloud database, AI tutor, gamification, offline PWA, and unnecessary libraries.
+Out of scope for Step 02: additional full lessons beyond `keyboard-01`, interactive piano simulator, Web Audio or sampled piano, notation rendering libraries, complex animation, MIDI, microphone input, performance scoring, metronome, chord/scale engine, authentication, backend/cloud database, AI tutor, gamification, offline PWA, and unnecessary libraries.
 
 ## Workflow
 
