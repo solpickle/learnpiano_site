@@ -7,17 +7,22 @@ function memoryStorage(initial = null) {
   return { getItem: () => value, setItem: (_key, next) => { value = next; }, value: () => value };
 }
 
-test("versioned progress stores learning states, guided position and bookmarks", () => {
+test("states and bookmarks persist without changing an existing guided position", () => {
   const storage = memoryStorage();
   let progress = readProgress(storage);
+  progress = setCoursePosition(progress, "keyboard-02");
   progress = setLessonState(progress, "keyboard-01", "learning");
-  progress = setLessonState(progress, "keyboard-02", "comfortable");
-  progress = setCoursePosition(progress, "keyboard-01");
   progress = toggleBookmark(progress, "keyboard-02");
   writeProgress(progress, storage);
   assert.deepEqual(readProgress(storage), progress);
+  assert.equal(progress.coursePosition, "keyboard-02");
+  assert.equal(progress.lessonStates["keyboard-01"], "learning");
+  assert.deepEqual(progress.bookmarkedLessonIds, ["keyboard-02"]);
   assert.deepEqual(toggleBookmark(progress, "keyboard-02").bookmarkedLessonIds, []);
-  assert.deepEqual(setLessonState(progress, "keyboard-01", "not-explored").lessonStates, { "keyboard-02": "comfortable" });
+  assert.deepEqual(setLessonState(progress, "keyboard-01", "not-explored").lessonStates, {});
+  const comfortable = setLessonState(progress, "keyboard-01", "comfortable");
+  assert.equal(comfortable.lessonStates["keyboard-01"], "comfortable");
+  assert.equal(comfortable.coursePosition, "keyboard-02");
 });
 
 test("progress tolerates malformed data, unsupported versions and unavailable storage", () => {

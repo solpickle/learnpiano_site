@@ -26,11 +26,27 @@ test("all four app destinations are linked from the homepage and share navigatio
   assert.match(html[1], /id="curriculum"/);
   assert.match(html[2], /id="explore-topics"/);
   assert.match(html[3], /id="learning-empty"/);
+  const lesson = await readFile(new URL("../lessons/keyboard-01/index.html", import.meta.url), "utf8");
+  assert.match(lesson, /data-lesson-id="keyboard-01"/);
+  assert.match(lesson, /\.\.\/\.\.\/src\/lesson-page\.js/);
+  const homeController = await readFile(new URL("../src/home.js", import.meta.url), "utf8");
+  const learnController = await readFile(new URL("../src/learn.js", import.meta.url), "utf8");
+  const lessonController = await readFile(new URL("../src/lesson-page.js", import.meta.url), "utf8");
+  assert.match(html[0], /href="\.\/lessons\/keyboard-01\/"/);
+  assert.match(homeController, /\.\/lessons\/\$\{firstPublished\.id\}\//);
+  assert.match(homeController, /is-planned/);
+  assert.match(learnController, /lesson\.status === "published" \? `<a href="\.\.\/lessons/);
+  assert.match(learnController, /`<span>\$\{lesson\.number\}\. \$\{lesson\.title\}<\/span>`/);
+  assert.match(homeController, /journeyCard\.addEventListener\("click"/);
+  assert.match(homeController, /setCoursePosition\(currentProgress, guidedLesson\.id\)/);
+  assert.doesNotMatch(lessonController, /setCoursePosition/);
+  assert.match(lessonController, /getSelfCheckQuestions\(content\)/);
+  assert.doesNotMatch(lessonController, /keyboard01\.selfChecks/);
 });
 
 test("static relative page and asset paths resolve under a repository subpath", async () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html"];
+  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "lessons/keyboard-01/index.html"];
   for (const page of pages) {
     const source = await readFile(resolve(root, page), "utf8");
     const links = [...source.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);

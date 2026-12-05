@@ -29,6 +29,10 @@ Design mobile-first for two primary experiences: compact, touch-friendly, vertic
 
 Use semantic landmarks and heading order, keyboard access, visible focus, skip navigation, practical touch targets, reduced-motion behavior, adequate contrast, and text labels in addition to color for status. Record browser viewport review separately from physical-device checks.
 
+## Lesson reader
+
+The shared lesson reader uses a compact, centered column with a chapter breadcrumb and bookmark above the lesson title. Keep paragraphs short and group numbered demonstrations in white, lightly bordered sections. Use a warm amber recap and restrained sage practice cue. Optional cultural context and self-checks can be expanded; reflection choices remain native, labeled form controls. Finish with the lesson position and a clearly marked next item; planned lessons stay plain text. The keyboard diagram is a responsive SVG with a text alternative and caption. Its dark keys, outline labels, arrows, and highlighted C keys remain distinguishable without color perception. Use the same reader and controls on mobile and desktop.
+
 ## Home and navigation
 
 Keep Home compact and course-centered: a short welcome, a clear learning-journey feature with a simple keyboard illustration, seven vertically stacked chapter rows, and a small Explore music preview. Treat the keyboard illustration as a static orientation cue, not an interactive widget. Planned lessons and references must be labelled clearly.

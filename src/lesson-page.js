@@ -1,0 +1,202 @@
+import { chapters, getLesson, lessons } from "../content/curriculum.js";
+import { lessonContentById } from "../content/lessons/index.js";
+import { createKeyboardDiagram } from "./components/keyboard-diagram.js";
+import { evaluateSelfCheck, getSelfCheckQuestions } from "./lesson-utils.js";
+import { readProgress, setLessonState, toggleBookmark, writeProgress } from "./progress.js";
+
+const lessonId = document.documentElement.dataset.lessonId;
+const lesson = getLesson(lessonId);
+const lessonContent = lessonContentById[lessonId] ?? null;
+const article = document.querySelector("#lesson-content");
+if (!lesson || lesson.status !== "published" || !lessonContent) {
+  article.replaceChildren(makeElement("p", "lesson-unavailable", "This lesson is not available yet."));
+} else {
+  renderLesson(lessonContent, lesson);
+}
+
+function renderLesson(content, curriculumLesson) {
+  const chapter = chapters.find(({ id }) => id === curriculumLesson.chapterId);
+  document.title = `${content.title} — LearnPiano`;
+
+  const toolbar = makeElement("div", "lesson-toolbar");
+  toolbar.append(makeLink("../../learn/index.html#keyboard", `‹ Chapter ${chapter.number}`, "lesson-back"));
+  const bookmarkButton = makeElement("button", "bookmark-button", "");
+  bookmarkButton.type = "button";
+  bookmarkButton.setAttribute("aria-pressed", "false");
+  bookmarkButton.setAttribute("aria-label", "Bookmark this lesson");
+  bookmarkButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.6L6 21z"></path></svg>';
+  toolbar.append(bookmarkButton);
+
+  const heading = makeElement("header", "lesson-heading");
+  heading.append(makeElement("p", "lesson-meta", `LESSON ${curriculumLesson.number} OF ${chapter.lessonIds.length} · ${content.duration.replace(" minutes", "").toUpperCase()} MIN READ`));
+  heading.append(makeElement("h1", "", content.title));
+  heading.append(makeElement("p", "lesson-objective", `${content.introduction[0]} ${curriculumLesson.objective}`));
+  article.replaceChildren(toolbar, heading);
+
+  for (const section of content.sections) article.append(renderSection(section));
+  const selfChecks = getSelfCheckQuestions(content);
+  if (selfChecks.length) article.append(renderSelfCheckDetails(selfChecks));
+  article.append(renderLearningReflection(curriculumLesson.id));
+  article.append(renderLessonNavigation(content, curriculumLesson, chapter, curriculumLesson.number));
+
+  let progress = readProgress();
+  updateBookmarkButton(bookmarkButton, progress, curriculumLesson.id);
+  bookmarkButton.addEventListener("click", () => {
+    progress = writeProgress(toggleBookmark(readProgress(), curriculumLesson.id));
+    updateBookmarkButton(bookmarkButton, progress, curriculumLesson.id);
+  });
+}
+
+function renderSection(section) {
+  if (section.kind === "insight") {
+    const insight = makeElement("aside", "lesson-insight");
+    insight.setAttribute("aria-labelledby", `${section.id}-title`);
+    insight.append(makeElement("h2", "", section.title));
+    insight.firstElementChild.id = `${section.id}-title`;
+    appendParagraphs(insight, section.paragraphs);
+    return insight;
+  }
+  if (section.kind === "details") {
+    const details = makeElement("details", "lesson-optional");
+    details.append(makeElement("summary", "", section.summary));
+    const body = makeElement("div", "lesson-optional-content");
+    appendParagraphs(body, section.paragraphs);
+    details.append(body);
+    return details;
+  }
+
+  const sectionClass = section.kind === "practice" ? "lesson-practice" : section.kind === "recap" ? "lesson-recap" : "lesson-section";
+  const sectionElement = makeElement(section.kind === "recap" ? "aside" : "section", sectionClass);
+  sectionElement.id = section.id;
+  const title = section.number ? `${String(section.number).padStart(2, "0")}. ${section.title}` : section.title;
+  sectionElement.append(makeElement("h2", "", title));
+  appendParagraphs(sectionElement, section.paragraphs);
+  if (section.diagram) sectionElement.append(createKeyboardDiagram(section.diagram));
+  if (section.list) appendList(sectionElement, section.list, section.kind === "practice");
+  if (section.closing) sectionElement.append(makeElement("p", "lesson-closing", section.closing));
+  return sectionElement;
+}
+
+function renderSelfCheckDetails(questions) {
+  const details = makeElement("details", "self-check-details");
+  details.append(makeElement("summary", "", "Quick self-check (optional)"));
+  const content = makeElement("div", "self-check-content");
+  content.append(makeElement("p", "", "Choose an answer to see a short explanation. There is no score or time limit."));
+  questions.forEach((question) => content.append(renderSelfCheck(question)));
+  details.append(content);
+  return details;
+}
+
+function renderSelfCheck(question) {
+  const fieldset = makeElement("fieldset", "self-check-question");
+  fieldset.append(makeElement("legend", "", question.prompt));
+  const feedback = makeElement("p", "self-check-feedback", "");
+  feedback.id = `feedback-${question.id}`;
+  feedback.setAttribute("role", "status");
+  feedback.setAttribute("aria-live", "polite");
+
+  for (const option of question.options) {
+    const label = makeElement("label", "self-check-option");
+    const input = makeElement("input", "", "");
+    input.type = "radio";
+    input.name = question.id;
+    input.value = option.id;
+    input.addEventListener("change", () => {
+      const result = evaluateSelfCheck(question, input.value);
+      feedback.textContent = result.feedback;
+      feedback.className = `self-check-feedback ${result.correct ? "is-correct" : "is-incorrect"}`;
+    });
+    label.append(input, docText(option.label));
+    fieldset.append(label);
+  }
+  fieldset.append(feedback);
+  return fieldset;
+}
+
+function renderLearningReflection(id) {
+  const section = makeElement("section", "lesson-reflection");
+  const fieldset = makeElement("fieldset", "learning-state-options");
+  fieldset.append(makeElement("legend", "", "How comfortable are you with this concept?"));
+  const currentState = readProgress().lessonStates[id] ?? "";
+  const liveStatus = makeElement("p", "learning-state-status", currentState ? `Saved as ${currentState === "learning" ? "Learning and practising" : "Comfortable"}.` : "");
+  liveStatus.hidden = !currentState;
+  liveStatus.id = "learning-state-status";
+  liveStatus.setAttribute("role", "status");
+  liveStatus.setAttribute("aria-live", "polite");
+  for (const [value, labelText] of [["learning", "Still learning and practising"], ["comfortable", "I feel comfortable"]]) {
+    const label = makeElement("label", "learning-state-option");
+    const input = makeElement("input", "", "");
+    input.type = "radio";
+    input.name = "lesson-learning-state";
+    input.value = value;
+    input.checked = currentState === value;
+    input.addEventListener("change", () => {
+      writeProgress(setLessonState(readProgress(), id, value));
+      liveStatus.textContent = `Saved as ${labelText}.`;
+      liveStatus.hidden = false;
+      clearButton.hidden = false;
+    });
+    label.append(input, docText(labelText));
+    fieldset.append(label);
+  }
+  const clearButton = makeElement("button", "clear-state-button", "Clear learning state");
+  clearButton.type = "button";
+  clearButton.hidden = !currentState;
+  clearButton.addEventListener("click", () => {
+    writeProgress(setLessonState(readProgress(), id, null));
+    fieldset.querySelectorAll("input").forEach((input) => { input.checked = false; });
+    liveStatus.textContent = "";
+    liveStatus.hidden = true;
+    clearButton.hidden = true;
+  });
+  section.append(fieldset, liveStatus, clearButton);
+  return section;
+}
+
+function renderLessonNavigation(content, curriculumLesson, chapter, lessonNumber) {
+  const nav = makeElement("nav", "lesson-navigation");
+  nav.setAttribute("aria-label", "Lesson navigation");
+  nav.append(makeElement("span", "lesson-position", `Lesson ${lessonNumber} of ${chapter.lessonIds.length}`));
+  const next = content.nextLessonId ? getLesson(content.nextLessonId) : null;
+  if (next?.status === "published") {
+    nav.append(makeLink(`../../lessons/${next.id}/`, `Next: ${next.title} →`, "lesson-next"));
+  } else if (next) {
+    nav.append(makeElement("p", "lesson-next-planned", `Next: ${next.title} · Planned`));
+  } else {
+    nav.append(makeElement("p", "lesson-next-planned", "You have reached the end of the published lessons in this chapter."));
+  }
+  return nav;
+}
+
+function updateBookmarkButton(button, progress, id) {
+  const bookmarked = progress.bookmarkedLessonIds.includes(id);
+  button.setAttribute("aria-pressed", String(bookmarked));
+  button.setAttribute("aria-label", bookmarked ? "Remove bookmark from this lesson" : "Bookmark this lesson");
+}
+
+function appendParagraphs(parent, paragraphs = []) {
+  for (const text of paragraphs) parent.append(makeElement("p", "", text));
+}
+
+function appendList(parent, items, ordered = false) {
+  const list = makeElement(ordered ? "ol" : "ul", "lesson-list");
+  for (const text of items) list.append(makeElement("li", "", text));
+  parent.append(list);
+}
+
+function makeLink(href, text, className) {
+  const link = makeElement("a", className, text);
+  link.href = href;
+  return link;
+}
+
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+
+function docText(text) {
+  return document.createTextNode(text);
+}

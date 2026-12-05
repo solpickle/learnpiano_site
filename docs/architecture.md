@@ -9,7 +9,9 @@ LearnPiano is a buildless static site: semantic HTML pages load CSS and vanilla 
 - `index.html` — Home.
 - `learn/index.html`, `explore/index.html`, `my-learning/index.html` — the three other destinations.
 - `content/curriculum.js` — the single source for chapter/lesson identifiers, order, objectives, availability, and Explore topics.
-- `src/` — small page controllers and versioned progress helpers.
+- `content/lessons/` — lesson prose and teaching data keyed to existing curriculum IDs.
+- `src/` — small page controllers, a reusable lesson renderer, keyboard diagram component, self-check helper, and versioned progress helpers.
+- `lessons/<lesson-id>/` — stable, directly navigable lesson entry pages that load shared rendering code and styles via relative paths.
 - `styles/` — shared design tokens and components, with page stylesheets.
 - `tests/` — Node's built-in test-runner checks.
 - `docs/` — product, curriculum, design, and architecture notes.
@@ -17,9 +19,11 @@ LearnPiano is a buildless static site: semantic HTML pages load CSS and vanilla 
 
 Local asset and page links are relative, so the site works at the repository Pages subpath. Browser progress uses a versioned localStorage object: self-reported lesson states, guided-course position, and bookmarks. The reader validates stored fields and falls back to empty state when storage is unavailable or corrupt.
 
+Only lessons marked `published` in the curriculum can be opened. Home, Learn, and My Learning link published lessons directly to their stable route; planned entries are plain text. Opening a lesson from a direct course link or reference does not change the guided course position. The Home learning-journey action records the selected lesson as the guided position; this keeps exploration independent from course resumption. Opening a lesson does not infer learning state. The lesson renderer reads/writes the existing progress schema through `src/progress.js`.
+
 ## Incremental extensions
 
-Keep course data independent from page rendering. Future lessons can refer to small, replaceable keyboard diagrams, notation views, short audio examples, or practice prompts when an approved lesson requires them. Prefer simple SVG or HTML/CSS, highlight only relevant keys, show finger numbers when useful, use consistent left/right hand conventions without relying on color alone, and respect reduced motion. Do not create a general music engine in anticipation of future work.
+Keep course data independent from page rendering. Lessons can refer to small, replaceable keyboard diagrams, notation views, short audio examples, or practice prompts when needed. Step 02's static SVG keyboard is created by a small shared component; it uses labels and captions as well as color. Do not create a general music engine in anticipation of future work.
 
 ## Validation and deployment
 
