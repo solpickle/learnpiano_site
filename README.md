@@ -43,28 +43,16 @@ There is no dependency installation or build step. Browser progress stays on tha
 
 ## GitHub repository and Pages
 
-The expected repository is `solpickle/learn_piano` and the intended Pages URL is `https://solpickle.github.io/learn_piano/`. Neither is reported as operational until verified. No remote is configured in this local project, and the available GitHub CLI token needs reauthentication.
+The repository is [solpickle/learnpiano_site](https://github.com/solpickle/learnpiano_site). Its intended Pages URL is `https://solpickle.github.io/learnpiano_site/`; verify Pages settings and a successful deployment before treating that URL as live. The local `origin` remote points to this repository.
 
-After reauthenticating GitHub CLI, configure the local commit author and check the repository. If it exists, inspect it and its default branch before adding a remote; never overwrite it. If it does not exist, create a blank repository (without a generated README), then establish an empty `main` base commit so the implementation can remain in a reviewable feature PR. The empty tree hash below is Git's standard empty-tree object.
+To push the initial `main` commit after GitHub connectivity and CLI authentication are available:
 
 ```powershell
 gh auth login --hostname github.com
-gh repo view solpickle/learn_piano
-# Only if the command confirms it does not exist:
-gh repo create solpickle/learn_piano --public
-git remote add origin https://github.com/solpickle/learn_piano.git
-git config user.name "Your name"
-git config user.email "Your GitHub commit email"
-$base = git commit-tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904 -m "Initialize LearnPiano repository"
-git update-ref refs/heads/main $base
-git update-ref refs/heads/feat/step-01-foundation $base
+gh repo view solpickle/learnpiano_site
+git status --short --branch
 git push -u origin main
-git add -A
-git commit -m "Build LearnPiano Step 01 foundation"
-git push -u origin feat/step-01-foundation
-gh pr create --base main --head feat/step-01-foundation --title "Build LearnPiano foundation" --body "Adds the Step 01 site foundation, 52 planned lesson outlines, progress utilities, docs, checks, and Pages workflow."
+gh run list --workflow pages.yml
 ```
 
-Git author name and email must be configured before committing. Enable GitHub Pages to use GitHub Actions in repository Settings → Pages. Merge only after review; then verify the workflow run and `https://solpickle.github.io/learn_piano/`.
-
-If the repository already exists, inspect it first and add its verified URL as `origin`; do not run repository creation. Establish `main` and push a reviewed foundation there only as needed, then create `feat/step-01-foundation` for the implementation PR. GitHub Actions deploys `main` to Pages; check repository Pages settings and workflow runs before reporting a live site.
+GitHub Actions publishes `main` through `.github/workflows/pages.yml`. Enable GitHub Pages to use GitHub Actions in repository Settings → Pages, then verify the workflow run and public URL after the push.

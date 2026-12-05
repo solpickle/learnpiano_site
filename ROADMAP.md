@@ -24,4 +24,4 @@ These are planning milestones and may be split into smaller PRs. Future work rem
 
 The foundation, homepage, four primary destinations, complete planned curriculum metadata, expandable Learn page, Explore topic list, My Learning empty state, versioned browser progress utility, documentation, smoke tests, and GitHub Pages workflow are implemented locally. No full lessons or musical widgets are authored. Remote PR and deployment status are pending repository access and GitHub authentication.
 
-Responsive scope is mobile and desktop only. Use shared styles, minimal breakpoints, and the viewport checks documented in [AGENTS.md](AGENTS.md) and [docs/design-system.md](docs/design-system.md); no tablet-specific layout or dedicated iPad check is required.
+Responsive scope is mobile and desktop only. Use shared styles, minimal breakpoints, and the viewport checks documented in [AGENTS.md](AGENTS.md) and [docs/design-system.md](docs/design-system.md); no tablet-specific layout or dedicated iPad check is required. The local main commit is ready; pushing it and verifying Pages remain pending GitHub connectivity.
