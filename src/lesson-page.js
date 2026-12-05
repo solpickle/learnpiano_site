@@ -1,12 +1,12 @@
 import { chapters, getLesson, lessons } from "../content/curriculum.js";
-import { keyboard01 } from "../content/lessons/keyboard-01.js";
+import { lessonContentById } from "../content/lessons/index.js";
 import { createKeyboardDiagram } from "./components/keyboard-diagram.js";
-import { evaluateSelfCheck } from "./lesson-utils.js";
-import { readProgress, setCoursePosition, setLessonState, toggleBookmark, writeProgress } from "./progress.js";
+import { evaluateSelfCheck, getSelfCheckQuestions } from "./lesson-utils.js";
+import { readProgress, setLessonState, toggleBookmark, writeProgress } from "./progress.js";
 
 const lessonId = document.documentElement.dataset.lessonId;
 const lesson = getLesson(lessonId);
-const lessonContent = lessonId === keyboard01.id ? keyboard01 : null;
+const lessonContent = lessonContentById[lessonId] ?? null;
 const article = document.querySelector("#lesson-content");
 if (!lesson || lesson.status !== "published" || !lessonContent) {
   article.replaceChildren(makeElement("p", "lesson-unavailable", "This lesson is not available yet."));
@@ -34,11 +34,12 @@ function renderLesson(content, curriculumLesson) {
   article.replaceChildren(toolbar, heading);
 
   for (const section of content.sections) article.append(renderSection(section));
-  article.append(renderSelfCheckDetails(content.selfChecks));
+  const selfChecks = getSelfCheckQuestions(content);
+  if (selfChecks.length) article.append(renderSelfCheckDetails(selfChecks));
   article.append(renderLearningReflection(curriculumLesson.id));
   article.append(renderLessonNavigation(content, curriculumLesson, chapter, curriculumLesson.number));
 
-  let progress = writeProgress(setCoursePosition(readProgress(), curriculumLesson.id));
+  let progress = readProgress();
   updateBookmarkButton(bookmarkButton, progress, curriculumLesson.id);
   bookmarkButton.addEventListener("click", () => {
     progress = writeProgress(toggleBookmark(readProgress(), curriculumLesson.id));
@@ -169,7 +170,6 @@ function renderLessonNavigation(content, curriculumLesson, chapter, lessonNumber
 
 function updateBookmarkButton(button, progress, id) {
   const bookmarked = progress.bookmarkedLessonIds.includes(id);
-  button.textContent = bookmarked ? "Bookmarked" : "Bookmark lesson";
   button.setAttribute("aria-pressed", String(bookmarked));
   button.setAttribute("aria-label", bookmarked ? "Remove bookmark from this lesson" : "Bookmark this lesson");
 }

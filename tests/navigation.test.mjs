@@ -31,11 +31,17 @@ test("all four app destinations are linked from the homepage and share navigatio
   assert.match(lesson, /\.\.\/\.\.\/src\/lesson-page\.js/);
   const homeController = await readFile(new URL("../src/home.js", import.meta.url), "utf8");
   const learnController = await readFile(new URL("../src/learn.js", import.meta.url), "utf8");
+  const lessonController = await readFile(new URL("../src/lesson-page.js", import.meta.url), "utf8");
   assert.match(html[0], /href="\.\/lessons\/keyboard-01\/"/);
   assert.match(homeController, /\.\/lessons\/\$\{firstPublished\.id\}\//);
   assert.match(homeController, /is-planned/);
   assert.match(learnController, /lesson\.status === "published" \? `<a href="\.\.\/lessons/);
   assert.match(learnController, /`<span>\$\{lesson\.number\}\. \$\{lesson\.title\}<\/span>`/);
+  assert.match(homeController, /journeyCard\.addEventListener\("click"/);
+  assert.match(homeController, /setCoursePosition\(currentProgress, guidedLesson\.id\)/);
+  assert.doesNotMatch(lessonController, /setCoursePosition/);
+  assert.match(lessonController, /getSelfCheckQuestions\(content\)/);
+  assert.doesNotMatch(lessonController, /keyboard01\.selfChecks/);
 });
 
 test("static relative page and asset paths resolve under a repository subpath", async () => {

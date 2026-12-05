@@ -1,5 +1,5 @@
 import { chapters, exploreTopics, lessons } from "../content/curriculum.js";
-import { readProgress } from "./progress.js";
+import { readProgress, setCoursePosition, writeProgress } from "./progress.js";
 
 const list = document.querySelector("#chapter-list");
 const progress = readProgress();
@@ -33,3 +33,11 @@ if (progress.coursePosition && availableCount > 0) {
     link.setAttribute("aria-label", `Continue learning: ${lesson.title}`);
   }
 }
+
+const journeyCard = document.querySelector("#journey-card");
+journeyCard.addEventListener("click", () => {
+  const currentProgress = readProgress();
+  const guidedLesson = lessons.find(({ id, status }) => id === currentProgress.coursePosition && status === "published")
+    ?? lessons.find(({ status }) => status === "published");
+  if (guidedLesson) writeProgress(setCoursePosition(currentProgress, guidedLesson.id));
+});

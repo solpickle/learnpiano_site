@@ -19,7 +19,7 @@ LearnPiano is a buildless static site: semantic HTML pages load CSS and vanilla 
 
 Local asset and page links are relative, so the site works at the repository Pages subpath. Browser progress uses a versioned localStorage object: self-reported lesson states, guided-course position, and bookmarks. The reader validates stored fields and falls back to empty state when storage is unavailable or corrupt.
 
-Only lessons marked `published` in the curriculum can be opened. Home, Learn, and My Learning link published lessons directly to their stable route; planned entries are plain text. Opening a lesson updates only the guided course position. It does not infer learning state. The lesson renderer reads/writes the existing progress schema through `src/progress.js`.
+Only lessons marked `published` in the curriculum can be opened. Home, Learn, and My Learning link published lessons directly to their stable route; planned entries are plain text. Opening a lesson from a direct course link or reference does not change the guided course position. The Home learning-journey action records the selected lesson as the guided position; this keeps exploration independent from course resumption. Opening a lesson does not infer learning state. The lesson renderer reads/writes the existing progress schema through `src/progress.js`.
 
 ## Incremental extensions
 

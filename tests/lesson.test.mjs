@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { keyboard01 } from "../content/lessons/keyboard-01.js";
+import { lessonContentById } from "../content/lessons/index.js";
 import { getLesson } from "../content/curriculum.js";
 import { buildKeyboardDiagramModel, getKeyboardLayout } from "../src/components/keyboard-diagram.js";
-import { evaluateSelfCheck } from "../src/lesson-utils.js";
+import { evaluateSelfCheck, getSelfCheckQuestions } from "../src/lesson-utils.js";
 
 test("first lesson content matches its published curriculum identity", () => {
   assert.equal(keyboard01.id, "keyboard-01");
+  assert.equal(lessonContentById[keyboard01.id], keyboard01);
   assert.equal(getLesson(keyboard01.id).status, "published");
   assert.equal(getLesson(keyboard01.id).title, keyboard01.title);
   assert.equal(keyboard01.sections.some(({ kind }) => kind === "practice"), true);
@@ -29,6 +32,22 @@ test("keyboard diagram model places black keys in correct groups and highlights 
   assert.throws(() => getKeyboardLayout(0), RangeError);
 });
 
+test("keyboard labels retain readable size at the agreed responsive widths", async () => {
+  const css = await readFile(new URL("../styles/lesson.css", import.meta.url), "utf8");
+  assert.match(css, /\.lesson-main \{ max-width: 600px/);
+  assert.match(css, /\.lesson-main \{ width: min\(calc\(100% - 32px\), 600px\)/);
+  assert.match(css, /\.keyboard-group-label, \.keyboard-pattern-label \{[^}]*font: 700 17px/);
+  const viewBoxWidth = getKeyboardLayout(2).whiteKeys.length * 28;
+  const widths = [360, 390, 430, 1280];
+  for (const viewportWidth of widths) {
+    const diagramWidth = viewportWidth < 600 ? viewportWidth - 67 : 579;
+    const renderedFontSize = 17 * diagramWidth / viewBoxWidth;
+    assert.ok(renderedFontSize >= 11.5, `${viewportWidth}px labels render at ${renderedFontSize.toFixed(1)}px`);
+  }
+  const desktopContentWidth = 600 - 20 - 2;
+  assert.ok(17 * desktopContentWidth / viewBoxWidth >= 17, "1280px desktop labels render at 17px or larger");
+});
+
 test("self-check gives explanatory feedback without a score", () => {
   const question = keyboard01.selfChecks[0];
   assert.deepEqual(evaluateSelfCheck(question, question.correctOptionId), {
@@ -39,4 +58,11 @@ test("self-check gives explanatory feedback without a score", () => {
     correct: false,
     feedback: question.tryAgain,
   });
+});
+
+test("self-check questions are read from the active lesson content", () => {
+  const lessonTwoQuestions = [{ id: "lesson-two-check", prompt: "Lesson two question?", options: [] }];
+  const anotherLesson = { id: "notes-01", selfChecks: lessonTwoQuestions };
+  assert.equal(getSelfCheckQuestions(anotherLesson), lessonTwoQuestions);
+  assert.deepEqual(getSelfCheckQuestions({ id: "chords-01" }), []);
 });
