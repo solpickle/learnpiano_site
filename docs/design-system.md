@@ -31,7 +31,7 @@ Use semantic landmarks and heading order, keyboard access, visible focus, skip n
 
 ## Lesson reader
 
-The shared lesson reader uses a centered, readable text column with clear headings, short paragraphs, and modest section spacing. Practice instructions receive a restrained sage cue; optional cultural context can be expanded; self-check choices and learning-state controls remain native, labeled form controls. The keyboard diagram is a responsive SVG with a text alternative and caption. Its dark keys, outline labels, and highlighted C keys remain distinguishable without color perception. Use the same reader and controls on mobile and desktop.
+The shared lesson reader uses a compact, centered column with a chapter breadcrumb and bookmark above the lesson title. Keep paragraphs short and group numbered demonstrations in white, lightly bordered sections. Use a warm amber recap and restrained sage practice cue. Optional cultural context and self-checks can be expanded; reflection choices remain native, labeled form controls. Finish with the lesson position and a clearly marked next item; planned lessons stay plain text. The keyboard diagram is a responsive SVG with a text alternative and caption. Its dark keys, outline labels, arrows, and highlighted C keys remain distinguishable without color perception. Use the same reader and controls on mobile and desktop.
 
 ## Home and navigation
 

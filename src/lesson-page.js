@@ -8,8 +8,6 @@ const lessonId = document.documentElement.dataset.lessonId;
 const lesson = getLesson(lessonId);
 const lessonContent = lessonId === keyboard01.id ? keyboard01 : null;
 const article = document.querySelector("#lesson-content");
-const contentSelfChecks = keyboard01.selfChecks;
-
 if (!lesson || lesson.status !== "published" || !lessonContent) {
   article.replaceChildren(makeElement("p", "lesson-unavailable", "This lesson is not available yet."));
 } else {
@@ -20,32 +18,25 @@ function renderLesson(content, curriculumLesson) {
   const chapter = chapters.find(({ id }) => id === curriculumLesson.chapterId);
   document.title = `${content.title} — LearnPiano`;
 
-  const heading = makeElement("header", "lesson-heading");
-  heading.append(makeElement("p", "eyebrow", `Chapter ${chapter.number} · Lesson ${curriculumLesson.number} of ${chapter.lessonIds.length}`));
-  heading.append(makeElement("h1", "", content.title));
-  heading.append(makeElement("p", "lesson-objective", curriculumLesson.objective));
-  const facts = makeElement("div", "lesson-facts");
-  facts.append(makeElement("span", "", `Reading time ${content.duration}`));
-  const bookmarkButton = makeElement("button", "bookmark-button", "Bookmark lesson");
+  const toolbar = makeElement("div", "lesson-toolbar");
+  toolbar.append(makeLink("../../learn/index.html#keyboard", `‹ Chapter ${chapter.number}`, "lesson-back"));
+  const bookmarkButton = makeElement("button", "bookmark-button", "");
   bookmarkButton.type = "button";
   bookmarkButton.setAttribute("aria-pressed", "false");
-  facts.append(bookmarkButton);
-  heading.append(facts);
-  article.replaceChildren(heading);
+  bookmarkButton.setAttribute("aria-label", "Bookmark this lesson");
+  bookmarkButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.6L6 21z"></path></svg>';
+  toolbar.append(bookmarkButton);
 
-  const introduction = makeElement("section", "lesson-introduction");
-  introduction.append(makeElement("h2", "", "A pattern to look for"));
-  appendParagraphs(introduction, content.introduction);
-  article.append(introduction);
-
-  const objectives = makeElement("section", "lesson-objectives");
-  objectives.append(makeElement("h2", "", "In this lesson"));
-  appendList(objectives, content.objectives);
-  article.append(objectives);
+  const heading = makeElement("header", "lesson-heading");
+  heading.append(makeElement("p", "lesson-meta", `LESSON ${curriculumLesson.number} OF ${chapter.lessonIds.length} · ${content.duration.replace(" minutes", "").toUpperCase()} MIN READ`));
+  heading.append(makeElement("h1", "", content.title));
+  heading.append(makeElement("p", "lesson-objective", `${content.introduction[0]} ${curriculumLesson.objective}`));
+  article.replaceChildren(toolbar, heading);
 
   for (const section of content.sections) article.append(renderSection(section));
+  article.append(renderSelfCheckDetails(content.selfChecks));
   article.append(renderLearningReflection(curriculumLesson.id));
-  article.append(renderLessonNavigation(content, curriculumLesson));
+  article.append(renderLessonNavigation(content, curriculumLesson, chapter, curriculumLesson.number));
 
   let progress = writeProgress(setCoursePosition(readProgress(), curriculumLesson.id));
   updateBookmarkButton(bookmarkButton, progress, curriculumLesson.id);
@@ -73,15 +64,26 @@ function renderSection(section) {
     return details;
   }
 
-  const sectionElement = makeElement("section", `lesson-section${section.kind === "practice" ? " lesson-practice" : ""}`);
+  const sectionClass = section.kind === "practice" ? "lesson-practice" : section.kind === "recap" ? "lesson-recap" : "lesson-section";
+  const sectionElement = makeElement(section.kind === "recap" ? "aside" : "section", sectionClass);
   sectionElement.id = section.id;
-  sectionElement.append(makeElement("h2", "", section.title));
+  const title = section.number ? `${String(section.number).padStart(2, "0")}. ${section.title}` : section.title;
+  sectionElement.append(makeElement("h2", "", title));
   appendParagraphs(sectionElement, section.paragraphs);
   if (section.diagram) sectionElement.append(createKeyboardDiagram(section.diagram));
   if (section.list) appendList(sectionElement, section.list, section.kind === "practice");
-  if (section.kind === "self-check") contentSelfChecks.forEach((question) => sectionElement.append(renderSelfCheck(question)));
   if (section.closing) sectionElement.append(makeElement("p", "lesson-closing", section.closing));
   return sectionElement;
+}
+
+function renderSelfCheckDetails(questions) {
+  const details = makeElement("details", "self-check-details");
+  details.append(makeElement("summary", "", "Quick self-check (optional)"));
+  const content = makeElement("div", "self-check-content");
+  content.append(makeElement("p", "", "Choose an answer to see a short explanation. There is no score or time limit."));
+  questions.forEach((question) => content.append(renderSelfCheck(question)));
+  details.append(content);
+  return details;
 }
 
 function renderSelfCheck(question) {
@@ -112,16 +114,15 @@ function renderSelfCheck(question) {
 
 function renderLearningReflection(id) {
   const section = makeElement("section", "lesson-reflection");
-  section.append(makeElement("h2", "", "Your learning"));
-  section.append(makeElement("p", "", "Choose the description that feels right for you. You can change it whenever you like."));
   const fieldset = makeElement("fieldset", "learning-state-options");
-  fieldset.append(makeElement("legend", "", "How does this lesson feel today?"));
+  fieldset.append(makeElement("legend", "", "How comfortable are you with this concept?"));
   const currentState = readProgress().lessonStates[id] ?? "";
-  const liveStatus = makeElement("p", "learning-state-status", currentState ? `Saved as ${currentState === "learning" ? "Learning and practising" : "Comfortable"}.` : "Not explored yet.");
+  const liveStatus = makeElement("p", "learning-state-status", currentState ? `Saved as ${currentState === "learning" ? "Learning and practising" : "Comfortable"}.` : "");
+  liveStatus.hidden = !currentState;
   liveStatus.id = "learning-state-status";
   liveStatus.setAttribute("role", "status");
   liveStatus.setAttribute("aria-live", "polite");
-  for (const [value, labelText] of [["learning", "Learning and practising"], ["comfortable", "Comfortable"]]) {
+  for (const [value, labelText] of [["learning", "Still learning and practising"], ["comfortable", "I feel comfortable"]]) {
     const label = makeElement("label", "learning-state-option");
     const input = makeElement("input", "", "");
     input.type = "radio";
@@ -131,6 +132,7 @@ function renderLearningReflection(id) {
     input.addEventListener("change", () => {
       writeProgress(setLessonState(readProgress(), id, value));
       liveStatus.textContent = `Saved as ${labelText}.`;
+      liveStatus.hidden = false;
       clearButton.hidden = false;
     });
     label.append(input, docText(labelText));
@@ -142,22 +144,18 @@ function renderLearningReflection(id) {
   clearButton.addEventListener("click", () => {
     writeProgress(setLessonState(readProgress(), id, null));
     fieldset.querySelectorAll("input").forEach((input) => { input.checked = false; });
-    liveStatus.textContent = "Not explored yet.";
+    liveStatus.textContent = "";
+    liveStatus.hidden = true;
     clearButton.hidden = true;
   });
   section.append(fieldset, liveStatus, clearButton);
   return section;
 }
 
-function renderLessonNavigation(content, curriculumLesson) {
+function renderLessonNavigation(content, curriculumLesson, chapter, lessonNumber) {
   const nav = makeElement("nav", "lesson-navigation");
   nav.setAttribute("aria-label", "Lesson navigation");
-  const previous = content.previousLessonId ? getLesson(content.previousLessonId) : null;
-  if (previous?.status === "published") {
-    nav.append(makeLink(`../../lessons/${previous.id}/`, `← ${previous.title}`, "lesson-previous"));
-  } else {
-    nav.append(makeLink("../../learn/index.html#keyboard", "← Back to the chapter", "lesson-previous"));
-  }
+  nav.append(makeElement("span", "lesson-position", `Lesson ${lessonNumber} of ${chapter.lessonIds.length}`));
   const next = content.nextLessonId ? getLesson(content.nextLessonId) : null;
   if (next?.status === "published") {
     nav.append(makeLink(`../../lessons/${next.id}/`, `Next: ${next.title} →`, "lesson-next"));

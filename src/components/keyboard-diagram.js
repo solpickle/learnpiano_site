@@ -49,7 +49,7 @@ export function createKeyboardDiagram(config, doc = globalThis.document) {
   const keyWidth = 28;
   const blackWidth = 18;
   const width = model.whiteKeys.length * keyWidth;
-  const height = 190;
+  const height = variant === "notes" ? 218 : 190;
   const figure = doc.createElement("figure");
   figure.className = "keyboard-diagram";
   const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -78,7 +78,7 @@ export function createKeyboardDiagram(config, doc = globalThis.document) {
     x: key.whiteIndexAfter * keyWidth - blackWidth / 2,
     y: 38,
     width: blackWidth,
-    height: 72,
+    height: 92,
     rx: 2,
   })));
 
@@ -88,8 +88,8 @@ export function createKeyboardDiagram(config, doc = globalThis.document) {
       const last = model.blackKeys.find((key) => key.octave === group.octave && key.whiteIndexInOctave === (group.type === "two" ? 1 : 5));
       const x1 = first.whiteIndexAfter * keyWidth - blackWidth / 2 - 5;
       const x2 = last.whiteIndexAfter * keyWidth + blackWidth / 2 + 5;
-      svg.append(svgElement(doc, "rect", { class: `keyboard-group-outline keyboard-group-${group.type}`, x: x1, y: 30, width: x2 - x1, height: 84, rx: 5 }));
-      svg.append(svgElement(doc, "text", { class: `keyboard-group-label keyboard-group-${group.type}`, x: (x1 + x2) / 2, y: 20, "text-anchor": "middle" }, group.type === "two" ? "2 black keys" : "3 black keys"));
+      svg.append(svgElement(doc, "rect", { class: `keyboard-group-outline keyboard-group-${group.type}`, x: x1, y: 30, width: x2 - x1, height: 104, rx: 5 }));
+      svg.append(svgElement(doc, "text", { class: `keyboard-group-label keyboard-group-${group.type}`, x: (x1 + x2) / 2, y: 20, "text-anchor": "middle" }, group.type === "two" ? "2" : "3"));
     });
   }
   if (variant === "patterns") {
@@ -101,7 +101,11 @@ export function createKeyboardDiagram(config, doc = globalThis.document) {
     });
   }
   if (variant === "notes") {
-    model.highlightedWhiteIndices.forEach((index) => svg.append(svgElement(doc, "text", { class: "keyboard-note-label", x: index * keyWidth + keyWidth / 2, y: 180, "text-anchor": "middle" }, "C")));
+    model.highlightedWhiteIndices.forEach((index) => {
+      const x = index * keyWidth + keyWidth / 2;
+      svg.append(svgElement(doc, "text", { class: "keyboard-note-label", x, y: 145, "text-anchor": "middle" }, "C"));
+      svg.append(svgElement(doc, "path", { class: "keyboard-note-arrow", d: `M ${x} 200 V 172 M ${x} 172 l -5 7 M ${x} 172 l 5 7` }));
+    });
   }
 
   figure.append(svg);

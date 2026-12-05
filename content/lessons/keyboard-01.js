@@ -1,10 +1,9 @@
 export const keyboard01 = {
   id: "keyboard-01",
   chapterId: "keyboard",
-  title: "The Repeating Pattern of Piano Keys",
+  title: "The repeating pattern of piano keys",
   introduction: [
-    "When you first look at a piano, its many black and white keys can seem complicated. But the keyboard is not a collection of unrelated keys: it is built from a simple repeating pattern.",
-    "Once you recognise that pattern, you can begin finding your way around the instrument without memorising every key individually.",
+    "A piano may look complicated at first. But hidden within its keys is a beautifully simple pattern.",
   ],
   duration: "5–7 minutes",
   objectives: [
@@ -15,52 +14,44 @@ export const keyboard01 = {
   sections: [
     {
       id: "observe",
-      title: "Observe the keyboard",
+      number: 1,
+      title: "Look closely at the keyboard",
       paragraphs: [
-        "Look carefully at the black keys. They are not arranged at equal intervals across the white keys. Instead, you will see alternating groups: two black keys, then three black keys, then two, then three.",
-        "These groups repeat across the keyboard. They act as visual landmarks, helping you find your place without counting every key from one end.",
+        "Notice how the black keys alternate between groups of two and three. This pattern repeats across the entire piano.",
       ],
-      list: ["Two black keys", "Three black keys", "Two black keys", "Three black keys"],
       diagram: {
         variant: "groups",
         title: "Groups of two and three black keys",
         description: "A two-octave piano keyboard. The black keys are arranged in groups of two, outlined in blue, and groups of three, outlined in amber. The black keys remain dark.",
-        caption: "The colored outlines label each group; the keys themselves remain dark.",
-      },
-    },
-    {
-      id: "map",
-      title: "The keyboard as a repeating map",
-      paragraphs: [
-        "Instead of thinking of a piano as dozens of unrelated keys, think of it as a repeating musical map. One pattern gives you clues for finding the same arrangement farther along the keyboard.",
-        "The groups of two and three black keys make the pattern easy to spot. You do not need to learn interval names or measure distances yet.",
-      ],
-      diagram: {
-        variant: "patterns",
-        title: "Two consecutive keyboard patterns",
-        description: "Two consecutive C-to-C patterns shown on a piano keyboard, with each pattern outlined and labeled.",
-        caption: "The pattern repeats from one C to the next.",
+        caption: "Notice how the black keys alternate between groups of two and three. This pattern repeats across the entire piano.",
       },
     },
     {
       id: "find-c",
-      title: "Find the note C",
+      number: 2,
+      title: "Finding your first note — C",
       paragraphs: [
-        "Here is a useful landmark: find any group of two black keys. The white key immediately to their left is called C.",
-        "This rule works throughout the keyboard. The highlighted keys in the illustration are all called C. They sound at different pitches, even though they share the same note name.",
+        "C is the white key immediately to the left of a group of two black keys. Find a pair, then look just to its left.",
       ],
       diagram: {
         variant: "notes",
         title: "C keys across two octaves",
         description: "A two-octave keyboard from C to C with three white C keys highlighted in sage and labeled C. Each C sits at the start of a repeating seven-key pattern.",
-        caption: "The keyboard shows the opening C, the C one octave higher, and the C two octaves higher. Middle C will be identified in the next lesson.",
+        caption: "The C keys repeat at different pitches. Middle C will be identified in the next lesson.",
       },
     },
     {
-      id: "musical-insight",
-      kind: "insight",
-      title: "The same note name, different pitch",
-      paragraphs: ["A lower C and a higher C share the same note name, but they do not sound at the same pitch. We will give names to these different ranges in a later lesson."],
+      id: "remember",
+      title: "Remember this",
+      kind: "recap",
+      paragraphs: ["You don’t need to memorise every key individually. Recognise the pattern, and the keyboard becomes much easier to navigate."],
+    },
+    {
+      id: "try-it",
+      title: "Try on your piano",
+      paragraphs: ["Find a group of two black keys. Play the white key immediately to its left. Now find another C, higher or lower on your piano."],
+      closing: "No tempo. No time limit. Just explore.",
+      kind: "practice",
     },
     {
       id: "indian-music-connection",
@@ -70,34 +61,6 @@ export const keyboard01 = {
         "If you have played harmonium, the physical arrangement of black and white keys may already feel familiar. Western music uses fixed note names such as C, D, and E. Indian music uses swaras such as Sa, Re, and Ga, whose positions depend on the chosen tonic.",
         "If you choose C as your Sa, the C key becomes your musical reference point. Sa does not always mean C; Sa can be established on another pitch. We can explore this relationship gradually in future lessons.",
       ],
-    },
-    {
-      id: "try-it",
-      title: "Try on your piano",
-      paragraphs: ["Sit comfortably at your piano or keyboard and explore without rushing. There is no required tempo, repetition count, or practice duration."],
-      list: [
-        "Find three different groups of two black keys, or as many as your instrument contains.",
-        "Find a few groups of three black keys.",
-        "Find the C immediately to the left of each group of two black keys.",
-        "Play a lower C and then a higher C. Listen for their related character and different pitches.",
-      ],
-      kind: "practice",
-    },
-    {
-      id: "self-check",
-      title: "Quick self-check",
-      paragraphs: ["These questions are optional. Choose an answer to see a short explanation, then continue whenever you are ready."],
-      kind: "self-check",
-    },
-    {
-      id: "remember",
-      title: "Remember",
-      list: [
-        "The keyboard follows a repeating pattern.",
-        "Black keys form groups of two and three.",
-        "C is immediately to the left of a group of two black keys.",
-      ],
-      closing: "In the next lesson, we will discover the names of the other white keys, understand octaves, and learn how to identify Middle C.",
     },
   ],
   selfChecks: [

@@ -1,6 +1,6 @@
 const plan = [
   ["keyboard", "Meet the Keyboard", "Navigate the keyboard confidently and begin using both hands.", [
-    ["The Repeating Pattern of Piano Keys", "Recognise groups of two and three black keys as landmarks across the keyboard."],
+    ["The repeating pattern of piano keys", "Recognise groups of two and three black keys as landmarks across the keyboard."],
     ["Note names, octaves and Middle C", "Find named notes and understand how the same note name repeats in different octaves."],
     ["Finger numbering, posture and relaxed hands", "Use standard finger numbers and find a comfortable, unforced playing position."],
     ["Your first five-finger pattern", "Explore a small five-note position with relaxed, deliberate movement."],

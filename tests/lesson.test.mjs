@@ -10,7 +10,9 @@ test("first lesson content matches its published curriculum identity", () => {
   assert.equal(getLesson(keyboard01.id).status, "published");
   assert.equal(getLesson(keyboard01.id).title, keyboard01.title);
   assert.equal(keyboard01.sections.some(({ kind }) => kind === "practice"), true);
-  assert.equal(keyboard01.sections.some(({ kind }) => kind === "self-check"), true);
+  assert.equal(keyboard01.sections.filter(({ diagram }) => diagram).length, 2);
+  assert.equal(keyboard01.sections.some(({ kind }) => kind === "recap"), true);
+  assert.equal(keyboard01.sections.some(({ kind }) => kind === "practice"), true);
   assert.equal(keyboard01.sections.some(({ kind }) => kind === "details"), true);
   assert.equal(keyboard01.selfChecks.length, 2);
 });

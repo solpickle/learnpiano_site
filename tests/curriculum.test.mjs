@@ -14,7 +14,7 @@ test("curriculum has seven ordered chapters, one published lesson, and 51 planne
   assert.ok(chapters.filter(({ id }) => id !== "keyboard").every(({ status }) => status === "planned"));
   assert.equal(lessons.filter(({ status }) => status === "published").length, 1);
   assert.equal(lessons.filter(({ status }) => status === "planned").length, 51);
-  assert.equal(getLesson("keyboard-01").title, "The Repeating Pattern of Piano Keys");
+  assert.equal(getLesson("keyboard-01").title, "The repeating pattern of piano keys");
   assert.equal(getLesson("keyboard-01").status, "published");
   assert.ok(lessons.every((lesson) => lesson.title && lesson.objective));
   assert.ok(chapters.every((chapter) => chapter.lessonIds.every((id, index) => lessons.some((lesson) => lesson.id === id && lesson.chapterId === chapter.id && lesson.number === index + 1))));
