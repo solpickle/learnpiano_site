@@ -1,0 +1,8 @@
+.learning-summary { max-width: 720px; margin-block: 12px; }
+.learning-summary h2 { margin-bottom: 8px; font-size: 21px; }
+.learning-summary p { color: var(--color-muted); font-size: 14px; }
+.learning-summary ul { padding: 0; margin: 0; list-style: none; }
+.learning-summary li { display: flex; justify-content: space-between; gap: 16px; padding-block: 10px; border-top: 1px solid var(--color-line); font-size: 13px; }
+.learning-summary li strong, .learning-summary li small { display: block; }
+.learning-summary li small { margin-top: 3px; color: var(--color-muted); }
+.state-key { max-width: 720px; color: var(--color-muted); font-size: 13px; }

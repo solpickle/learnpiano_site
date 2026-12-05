@@ -1,0 +1,33 @@
+import { chapters, exploreTopics, lessons } from "../content/curriculum.js";
+import { readProgress } from "./progress.js";
+
+const list = document.querySelector("#chapter-list");
+const progress = readProgress();
+const availableCount = lessons.filter((lesson) => lesson.status === "published").length;
+
+list.innerHTML = chapters.map((chapter) => {
+  const count = chapter.lessonIds.length;
+  const chapterDone = chapter.lessonIds.length > 0 && chapter.lessonIds.every((id) => progress.lessonStates[id] === "comfortable");
+  const state = chapter.status === "published" ? (chapterDone ? "Comfortable" : "Available") : "Planned";
+  return `<li><a class="chapter-row" href="./learn/index.html#${chapter.id}"><span class="chapter-number">${String(chapter.number).padStart(2, "0")}</span><span class="chapter-label"><strong>${chapter.title}</strong><small>${count} lessons · ${state}</small></span><span class="chapter-state" aria-hidden="true">›</span></a></li>`;
+}).join("");
+
+document.querySelector("#explore-preview").innerHTML = exploreTopics.filter(({ id }) => ["keyboard", "chords", "notation", "rhythm"].includes(id)).map((topic) => `<li><span aria-hidden="true">♪</span><div><strong>${topic.title}</strong><small>Coming later</small></div></li>`).join("");
+
+if (progress.coursePosition && availableCount > 0) {
+  const lesson = lessons.find(({ id, status }) => id === progress.coursePosition && status === "published");
+  if (lesson) {
+    const chapter = chapters.find(({ id }) => id === lesson.chapterId);
+    document.querySelector("#continue-kicker").textContent = `Continue learning · ${chapter.title} · Lesson ${lesson.number}`;
+    document.querySelector("#continue-title").textContent = lesson.title;
+    document.querySelector("#continue-detail").textContent = lesson.objective;
+    const chapterLessons = lessons.filter(({ chapterId, status }) => chapterId === chapter.id && status === "published");
+    const explored = chapterLessons.filter(({ id }) => progress.lessonStates[id]).length;
+    const indicator = document.querySelector("#continue-progress");
+    indicator.textContent = `${explored} of ${chapterLessons.length} lessons explored`;
+    indicator.hidden = false;
+    const link = document.querySelector("#journey-card");
+    link.href = `./learn/index.html#${chapter.id}`;
+    link.setAttribute("aria-label", `Continue learning: ${lesson.title}`);
+  }
+}
