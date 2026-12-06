@@ -1,6 +1,6 @@
 # Curriculum
 
-The course is flexible, self-paced, and concept-first. Learners receive a recommended order but may browse any chapter or published lesson; assessments never lock content. The manifest in `content/curriculum.js` is the source of truth for stable identifiers, ordering, objectives, and availability. `keyboard-01` is live. `keyboard-02` is implemented on the Step 03 review branch and is not yet deployed; the other 50 entries remain metadata outlines and planned.
+The course is flexible, self-paced, and concept-first. Learners receive a recommended order but may browse any chapter or published lesson; assessments never lock content. The manifest in `content/curriculum.js` is the source of truth for stable identifiers, ordering, objectives, and availability. `keyboard-01` and `keyboard-02` are live. `keyboard-03` is implemented on the Step 04 review branch and is not yet deployed; the other 49 entries remain metadata outlines and planned.
 
 Notation and two-hand coordination begin early in Chapter 1 and return in later chapters. Optional Indian-music comparisons may be useful for some learners, but are never assumed. Sa is a movable tonic while C is a fixed Western note name; they are not equivalent in every context.
 
@@ -11,8 +11,8 @@ Notation and two-hand coordination begin early in Chapter 1 and return in later 
 **Objective:** Navigate the keyboard confidently and begin using both hands.
 
 1. **The Repeating Pattern of Piano Keys** — published. A short orientation to the repeating black-key groups, finding C, and exploring the physical keyboard.
-2. **Note names, octaves and Middle C** — Step 03 review branch. Recognise all seven natural notes from black-key landmarks; understand pitch direction and octaves; locate Middle C (C4 in scientific pitch notation); explore optional note-recognition practice.
-3. Finger numbering, posture and relaxed hands
+2. **Note names, octaves and Middle C** — published. Recognise all seven natural notes from black-key landmarks; understand pitch direction and octaves; locate Middle C (C4 in scientific pitch notation); explore optional note-recognition practice.
+3. **Finger numbering, posture and relaxed hands** — Step 04 review branch. Learn the common 1–5 finger convention; find comfortable posture; practise with black keys, temporary five-finger positions, simple two-hand patterns and a short familiar melody.
 4. Your first five-finger pattern
 5. Your first notes on the musical staff
 6. Your first two-hand exercise
@@ -93,7 +93,7 @@ Notation and two-hand coordination begin early in Chapter 1 and return in later 
 6. Creating your own arrangements
 7. Bringing everything together
 
-**Total: 7 chapters, 52 lesson outlines (2 implemented, 50 planned; one of the two is deployed).** This is a flexible structure, not a fixed-duration syllabus.
+**Total: 7 chapters, 52 lesson outlines (3 implemented, 49 planned; two of the three are deployed).** This is a flexible structure, not a fixed-duration syllabus.
 
 ## Explore references
 

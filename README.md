@@ -4,11 +4,11 @@
 
 LearnPiano is a calm, self-paced website for adults learning piano and the grammar of Western music. It is concept-first, connects ideas to physical piano practice, and makes room for busy lives. The guided course recommends a sequence while keeping published lessons and references open for unrestricted exploration.
 
-## Current implementation — Steps 01 and 02; Step 03 in review
+## Current implementation — Steps 01–03; Step 04 in review
 
-Step 01 provides responsive Home, Learn, Explore, and My Learning pages; seven chapters and 52 lesson outlines; local progress; and the GitHub Pages workflow. Step 02 publishes `keyboard-01` with a shared lesson reader, responsive keyboard diagram, self-checks, optional music connection, bookmark and learner-selected state. Published lessons link directly from Home, Learn, and My Learning; planned lesson titles are not links. The existing progress schema and core app architecture remain in use.
+Steps 01–03 provide responsive Home, Learn, Explore, and My Learning pages; seven chapters and 52 lesson outlines; local progress; and three published lessons. The shared lesson reader uses reusable SVG keyboard diagrams, lesson-specific self-checks, optional note-recognition practice, bookmarks and learner-selected states. Published lessons link directly from Home, Learn, and My Learning; planned lesson titles are not links. The existing progress schema and core app architecture remain in use.
 
-Steps 01 and 02 are merged and deployed. Step 03 adds `keyboard-02`, natural-note and octave diagrams, Middle C guidance, and optional note-recognition practice. It is on `feat/step-03-note-names-octaves` for review and is not yet deployed. No piano simulator, audio engine, notation renderer, metronome, MIDI, backend, or account system is included. See [ROADMAP.md](ROADMAP.md) for current status.
+Steps 01–03 are merged and deployed. Step 04 adds `keyboard-03`, finger-number and posture illustrations, annotated keyboard exercises, aligned two-hand patterns, a short familiar melody and optional Practice & Homework. It is on `feat/step-04-fingering-posture` for review and is not yet deployed. No piano simulator, audio engine, notation renderer, metronome, MIDI, backend, or account system is included. See [ROADMAP.md](ROADMAP.md) for current status.
 
 ## Responsive scope
 
@@ -37,7 +37,7 @@ There is no dependency installation or build step. Browser progress stays on tha
 - `content/curriculum.js` — source of truth for all course and reference metadata
 - `content/lessons/` — structured lesson teaching content keyed by curriculum ID
 - `lessons/` — stable lesson URLs
-- `src/` — page controllers, progress utilities, reusable SVG keyboard diagrams, and note-recognition practice
+- `src/` — page controllers, progress utilities, reusable SVG keyboard and technique diagrams, musical exercise presentation and practice components
 - `styles/` — shared tokens and components plus page styles
 - `tests/` — Node built-in test-runner coverage
 - `docs/` — curriculum, design system, and architecture
@@ -45,7 +45,7 @@ There is no dependency installation or build step. Browser progress stays on tha
 
 ## GitHub repository and Pages
 
-The repository is [solpickle/learnpiano_site](https://github.com/solpickle/learnpiano_site). GitHub Pages is configured to publish via Actions. The latest main deployment before this feature branch succeeded (run [47567393546](https://github.com/solpickle/learnpiano_site/actions/runs/47567393546)). The live site is [https://solpickle.github.io/learnpiano_site/](https://solpickle.github.io/learnpiano_site/). Step 03 remains an open review change and has not been deployed.
+The repository is [solpickle/learnpiano_site](https://github.com/solpickle/learnpiano_site). GitHub Pages is configured to publish via Actions. The latest deployment before Step 04 succeeded (run [47692404068](https://github.com/solpickle/learnpiano_site/actions/runs/47692404068)). The live site is [https://solpickle.github.io/learnpiano_site/](https://solpickle.github.io/learnpiano_site/). Step 04 remains an open review change and has not been deployed.
 
 For repository work, authenticate with GitHub CLI and inspect the repository before pushing:
 

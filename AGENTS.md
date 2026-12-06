@@ -1,6 +1,6 @@
 # LearnPiano project guide
 
-Future agents must read this file and `ROADMAP.md` before making changes. Implement only the currently approved step. Steps 01–02 are complete; Step 03 adds `keyboard-02` and reusable note-recognition practice. Stop before beginning Step 04 without explicit user approval.
+Future agents must read this file and `ROADMAP.md` before making changes. Implement only the currently approved step. Steps 01–03 are complete; Step 04 adds `keyboard-03` and reusable physical-practice presentation. Stop before beginning Step 05 without explicit user approval.
 
 ## Permanent product principles
 
@@ -25,6 +25,17 @@ Use **Guided Learning with Unrestricted Exploration**:
 ### Simplicity
 
 This is a lightweight educational website, not a DAW, piano simulator, or music-production tool. Prefer simple diagrams, short audio demonstrations, clear notation, highlighted keys, small exercises, restrained educational animation, and physical-piano practice. Add a technical component only when an approved lesson needs it. Avoid speculative abstractions, complex music engines, and unnecessary dependencies.
+
+### Physical practice, homework and musical repertoire
+
+- LearnPiano is a practical piano course, not merely a music-theory reference. Include meaningful physical practice in applicable lessons, with optional homework and clear, achievable musical objectives.
+- Introduce familiar melodies early. Use original exercises and public-domain or appropriately licensed compositions; revisit familiar melodies with increasing musical complexity.
+- Include right-hand-only, left-hand-only and two-hand exercises, and develop hand independence progressively. Introduce bass notes, sustained chords, changing chords and broken-chord accompaniment as the curriculum advances.
+- Give accurate note names, octave numbers, finger numbers and rhythms where useful. Introduce staff notation progressively alongside letter names.
+- Teach sectional practice: practise manageable passages separately, then combine them. Offer optional challenges and musical variations.
+- Suggest reasonable practice durations without deadlines or speed targets. Encourage relaxed movement; discourage forceful, painful or forced practice.
+- Where relevant, provide alternatives for keyboards without touch sensitivity or weighted keys. Prioritise physical-instrument practice and keep practice material easy to revisit.
+- Do not implement virtual instruments, simulators or unnecessary musical software. Help learners understand music, play familiar pieces, accompany melodies and eventually create arrangements independently.
 
 ## Technical architecture
 
@@ -56,9 +67,9 @@ This is a lightweight educational website, not a DAW, piano simulator, or music-
 
 ## Scope boundaries
 
-Step 01 provides the standalone foundation, homepage, four destinations, seven-chapter/52-lesson manifest, Explore introduction, My Learning state, versioned progress utility, documentation, tests, and Pages workflow. Step 02 adds the first lesson and shared reader. Step 03 adds only the second lesson, reusable SVG diagram extensions and optional natural-note practice. Do not implement later curriculum lessons or speculative music systems without approval.
+Step 01 provides the standalone foundation, homepage, four destinations, seven-chapter/52-lesson manifest, Explore introduction, My Learning state, versioned progress utility, documentation, tests, and Pages workflow. Step 02 adds the first lesson and shared reader. Step 03 adds the second lesson, reusable SVG diagram extensions and optional natural-note practice. Step 04 adds only the third lesson, finger annotations, simple musical-exercise presentation, posture illustration and static practice plan. Do not implement later curriculum lessons or speculative music systems without approval.
 
-Out of scope through Step 03: lessons beyond `keyboard-02`, interactive piano simulator, Web Audio or sampled piano, notation rendering libraries, complex animation, MIDI, microphone input, performance scoring, metronome, chord/scale engine, authentication, backend/cloud database, AI tutor, gamification, offline PWA, and unnecessary libraries.
+Out of scope through Step 04: lessons beyond `keyboard-03`, complete scale fingering or thumb-under technique, formal staff notation, full-song collections, Practice Library, interactive piano simulator, Web Audio or sampled piano, notation rendering libraries, complex animation, MIDI, microphone input, metronome, performance scoring, persistent homework tracking, chord/scale engine, authentication, backend/cloud database, AI tutor, gamification, offline PWA, and unnecessary libraries.
 
 ## Workflow
 

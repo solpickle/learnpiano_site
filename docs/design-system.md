@@ -42,3 +42,7 @@ Use one shared four-destination navigation component. On desktop it sits in the 
 ## Step 03 diagram and practice additions
 
 The shared keyboard SVG can show natural-note labels, black-key landmark groups, pitch direction, octave brackets, absolute octave labels, and a C4 highlight. Diagram descriptions and captions state the concept without relying on the pastel blue/sage fills. Octave indices used to lay out repeated keys are relative; scientific pitch labels are absolute and configured with a starting octave. The optional Find the note practice uses touch-sized Reveal answer and Next note controls, with no score, timer, or stored state. Keep the natural-note label size legible at the agreed mobile and desktop widths.
+
+## Step 04 illustrations and exercise layout
+
+Use the existing centered lesson column for hand, posture and keyboard illustrations. Finger markers are numbered, carry RH/LH text context in captions and descriptions, and use restrained blue and sage accents. Keep single-hand musical examples compact and align RH/LH notes in semantic tables for simultaneous patterns. Split phrase measures for phone widths instead of shrinking them. Present Practice & Homework as a static list with a suggested, optional duration; do not add tracking controls, progress indicators or sidebars. Keep the same layout and components on mobile and desktop.

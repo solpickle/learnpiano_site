@@ -33,6 +33,10 @@
 .keyboard-octave-label { fill: #3e4340; font: 18px var(--font-body); }
 .keyboard-middle-c-label { fill: #3e7059; font: 700 20px var(--font-body); }
 .keyboard-direction-label { fill: #68746d; font: 13px var(--font-body); }
+.keyboard-finger-marker { stroke: #fff; stroke-width: 1.4; }
+.keyboard-finger-annotation.is-right-hand .keyboard-finger-marker { fill: #dfeaf7; }
+.keyboard-finger-annotation.is-left-hand .keyboard-finger-marker { fill: #e2efe4; }
+.keyboard-finger-number { fill: #28332f; font: 700 10px var(--font-body); }
 .keyboard-diagram figcaption { margin-top: 7px; color: #4c514e; font-size: 11px; line-height: 1.45; }
 .lesson-recap { padding: 11px; border-color: #f2e1c1; background: var(--color-amber-soft); }
 .lesson-recap h2 { display: flex; align-items: center; gap: 6px; }
@@ -78,6 +82,51 @@
 .note-recognition-controls .button { min-height: 42px; justify-content: center; }
 .note-recognition-reassurance { margin: 7px 0 0 !important; }
 .lesson-previous, .lesson-next { max-width: 48%; }
+.technique-diagram, .musical-exercise { margin: 10px 0 0; }
+.technique-diagram svg { display: block; width: 100%; height: auto; }
+.technique-diagram figcaption, .musical-exercise > figcaption { margin-top: 7px; color: var(--color-muted); font-size: 11px; line-height: 1.45; }
+.hand-finger, .hand-thumb, .hand-palm { fill: #f4e3cf; stroke: #9d866e; stroke-width: 2; stroke-linejoin: round; }
+.hand-number-disc { fill: #fff; stroke: #9d866e; stroke-width: 2; }
+.hand-number-disc.is-thumb { fill: var(--color-sage); stroke: var(--color-sage-dark); }
+.hand-number-text { fill: #28332f; font: 700 18px var(--font-body); }
+.hand-silhouette .hand-number-disc.is-thumb + .hand-number-text { fill: #fff; }
+.hand-diagram-label { fill: #28332f; font: 650 16px var(--font-body); }
+.posture-person { fill: #e2efe4; stroke: #527c68; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.posture-limbs { fill: none; stroke: #527c68; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.posture-limbs-back { fill: none; stroke: #8b9690; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.posture-chair, .posture-keyboard { fill: none; stroke: #8b9690; stroke-width: 4; stroke-linecap: round; }
+.posture-keyboard { fill: #fff; stroke: #28332f; stroke-width: 2; }
+.posture-key { stroke: #a4aea7; stroke-width: 1; }
+.posture-floor { stroke: #b6beb8; stroke-width: 1.5; }
+.posture-guide { stroke: #648fc0; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.posture-label { fill: #435148; font: 12px var(--font-body); }
+.musical-exercise-version { margin-top: 10px; }
+.musical-exercise-version h3 { margin: 0 0 6px; font-size: 12px; }
+.exercise-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+.exercise-table th, .exercise-table td { padding: 5px 4px; border: 1px solid var(--color-line); text-align: center; vertical-align: middle; }
+.exercise-table thead th, .exercise-table tbody th { background: #f4f6f3; font-weight: 650; }
+.exercise-table th:first-child { width: 58px; text-align: left; }
+.two-hand-table .is-right-hand { background: #edf3fa; }
+.two-hand-table .is-left-hand { background: #edf4ee; }
+.exercise-note { display: block; color: var(--color-ink); font-weight: 700; }
+.exercise-finger { display: block; margin-top: 2px; color: var(--color-muted); font-size: 10px; }
+.exercise-measure { margin-top: 8px; }
+.exercise-measure h4 { margin: 0 0 4px; color: var(--color-muted); font-size: 11px; font-weight: 650; }
+.melody-table .exercise-repeat { background: #edf3fa; }
+.melody-table .exercise-hold { background: #e2efe4; }
+.melody-table .exercise-sustain { color: var(--color-muted); font-style: italic; }
+.exercise-action-hint { display: block; margin-top: 2px; color: var(--color-ink); font-size: 10px; font-weight: 600; line-height: 1.2; }
+.practice-homework { padding: 11px; margin-top: 9px; border: 1px solid var(--color-line); border-radius: 11px; background: var(--color-surface); }
+.practice-homework > h3 { margin: 0 0 4px; font-size: 14px; }
+.practice-suggested-duration { color: var(--color-sage-dark) !important; font-weight: 600; }
+.practice-objective { color: var(--color-muted) !important; }
+.practice-group { margin-top: 10px; }
+.practice-group h4 { margin: 0 0 3px; font-size: 12px; }
+.practice-group ul { padding-left: 18px; margin: 0; font-size: 12px; }
+.practice-group li { padding-left: 2px; margin-block: 4px; line-height: 1.4; }
+.practice-task-duration { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.lesson-section-safety { border-color: #f2e1c1; background: var(--color-amber-soft); }
+.lesson-section-safety p:last-child { margin-bottom: 0; }
 @media (max-width: 600px) {
   body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   .lesson-main { width: min(calc(100% - 32px), 600px); padding-top: 10px; }
