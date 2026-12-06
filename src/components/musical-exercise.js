@@ -101,11 +101,12 @@ function createMelodyCell(event, key, doc) {
   td.textContent = value === undefined || value === null ? "—" : String(value);
   if (event.action) td.className = `exercise-${event.action}`;
   if (key === "note" && event.action) {
-    td.setAttribute("aria-label", `${event.note || "held note"}, ${actionText(event.action)}`);
+    const isContinuation = event.action === "sustain";
+    td.setAttribute("aria-label", `${isContinuation ? "Continuation" : event.note}, ${getExerciseActionDescription(event)}`);
     if (["repeat", "hold", "sustain"].includes(event.action)) {
       const hint = doc.createElement("span");
       hint.className = "exercise-action-hint";
-      hint.textContent = actionText(event.action);
+      hint.textContent = getExerciseActionDescription(event);
       td.append(hint);
     }
   }
@@ -129,10 +130,12 @@ function createCell(doc, tag, text, scope) {
   return element;
 }
 
-function actionText(action) {
+export function getExerciseActionDescription(event) {
+  const { action, duration = "the indicated duration" } = event;
   return {
+    new: "press",
     repeat: "press again",
-    hold: "hold through beat 4",
-    sustain: "keep holding; no new press",
+    hold: `hold for ${duration.split("·")[0].trim()}`,
+    sustain: "continue holding; no new press",
   }[action] ?? action;
 }

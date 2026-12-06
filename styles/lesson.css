@@ -92,6 +92,8 @@
 .hand-silhouette .hand-number-disc.is-thumb + .hand-number-text { fill: #fff; }
 .hand-diagram-label { fill: #28332f; font: 650 16px var(--font-body); }
 .posture-person { fill: #e2efe4; stroke: #527c68; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.posture-limbs { fill: none; stroke: #527c68; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.posture-limbs-back { fill: none; stroke: #8b9690; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .posture-chair, .posture-keyboard { fill: none; stroke: #8b9690; stroke-width: 4; stroke-linecap: round; }
 .posture-keyboard { fill: #fff; stroke: #28332f; stroke-width: 2; }
 .posture-key { stroke: #a4aea7; stroke-width: 1; }
@@ -113,7 +115,7 @@
 .melody-table .exercise-repeat { background: #edf3fa; }
 .melody-table .exercise-hold { background: #e2efe4; }
 .melody-table .exercise-sustain { color: var(--color-muted); font-style: italic; }
-.exercise-action-hint { display: block; margin-top: 2px; color: var(--color-muted); font-size: 9px; font-weight: 400; line-height: 1.2; }
+.exercise-action-hint { display: block; margin-top: 2px; color: var(--color-ink); font-size: 10px; font-weight: 600; line-height: 1.2; }
 .practice-homework { padding: 11px; margin-top: 9px; border: 1px solid var(--color-line); border-radius: 11px; background: var(--color-surface); }
 .practice-homework > h3 { margin: 0 0 4px; font-size: 14px; }
 .practice-suggested-duration { color: var(--color-sage-dark) !important; font-weight: 600; }
