@@ -18,6 +18,8 @@
 .keyboard-diagram svg { display: block; width: 100%; height: auto; overflow: visible; }
 .keyboard-white-key { fill: #fff; stroke: #a4aea7; stroke-width: 1.25; }
 .keyboard-white-key.is-highlighted { fill: #cde2d4; }
+.keyboard-white-key.is-blue { fill: #dfeaf7; }
+.keyboard-white-key.is-green { fill: #e2efe4; }
 .keyboard-black-key { fill: #28332f; stroke: #28332f; }
 .keyboard-group-outline { fill: none; stroke-width: 2; stroke-dasharray: 5 4; }
 .keyboard-group-two { stroke: #648fc0; }
@@ -27,6 +29,10 @@
 .keyboard-pattern-outline { fill: none; stroke: #6485a7; stroke-width: 2; stroke-dasharray: 5 4; }
 .keyboard-note-label { fill: #3e7059; font: 700 17px var(--font-body); }
 .keyboard-note-arrow { fill: none; stroke: #4f8069; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.keyboard-octave-bracket { fill: none; stroke: #648fc0; stroke-width: 1.7; }
+.keyboard-octave-label { fill: #3e4340; font: 18px var(--font-body); }
+.keyboard-middle-c-label { fill: #3e7059; font: 700 20px var(--font-body); }
+.keyboard-direction-label { fill: #68746d; font: 13px var(--font-body); }
 .keyboard-diagram figcaption { margin-top: 7px; color: #4c514e; font-size: 11px; line-height: 1.45; }
 .lesson-recap { padding: 11px; border-color: #f2e1c1; background: var(--color-amber-soft); }
 .lesson-recap h2 { display: flex; align-items: center; gap: 6px; }
@@ -57,6 +63,21 @@
 .lesson-position { color: var(--color-muted); font-size: 11px; }
 .lesson-next, .lesson-next-planned { max-width: 63%; margin: 0; color: var(--color-sage-dark); font-size: 12px; text-align: right; }
 .lesson-next { min-height: 36px; display: inline-flex; align-items: center; text-decoration: none; }
+.lesson-previous { min-height: 36px; display: inline-flex; align-items: center; color: var(--color-sage-dark); font-size: 12px; text-decoration: none; }
+.lesson-navigation:has(.lesson-previous) { flex-wrap: wrap; }
+.note-recognition { padding: 11px; margin-top: 9px; border: 1px solid var(--color-line); border-radius: 11px; background: #faf9f6; }
+.note-recognition-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.note-recognition-heading h3 { margin: 0; font-size: 13px; }
+.note-recognition-optional, .note-recognition-reassurance { color: var(--color-muted); font-size: 11px; }
+.note-recognition-prompt { display: grid; place-items: center; min-height: 110px; padding: 10px; margin-top: 9px; border: 1px solid var(--color-line); border-radius: 10px; background: white; text-align: center; }
+.note-recognition-prompt p { margin: 0 0 5px; color: var(--color-muted); }
+.note-recognition-prompt .note-recognition-note { color: var(--color-sage-dark); font-size: 24px; font-weight: 700; }
+.note-recognition-prompt .note-recognition-hint { margin: 0; }
+.note-recognition-answer { padding: 7px 10px; }
+.note-recognition-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+.note-recognition-controls .button { min-height: 42px; justify-content: center; }
+.note-recognition-reassurance { margin: 7px 0 0 !important; }
+.lesson-previous, .lesson-next { max-width: 48%; }
 @media (max-width: 600px) {
   body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   .lesson-main { width: min(calc(100% - 32px), 600px); padding-top: 10px; }

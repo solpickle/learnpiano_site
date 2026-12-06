@@ -67,7 +67,7 @@ const plan = [
   ]],
 ];
 
-const publishedLessonIds = new Set(["keyboard-01"]);
+const publishedLessonIds = new Set(["keyboard-01", "keyboard-02"]);
 
 export const lessons = plan.flatMap(([chapterId, , , outline]) => outline.map(([title, objective], index) => {
   const id = `${chapterId}-${String(index + 1).padStart(2, "0")}`;

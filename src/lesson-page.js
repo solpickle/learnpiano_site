@@ -1,8 +1,9 @@
 import { chapters, getLesson, lessons } from "../content/curriculum.js";
 import { lessonContentById } from "../content/lessons/index.js";
 import { createKeyboardDiagram } from "./components/keyboard-diagram.js";
+import { createNoteRecognitionPractice } from "./components/note-recognition.js";
 import { evaluateSelfCheck, getSelfCheckQuestions } from "./lesson-utils.js";
-import { readProgress, setLessonState, toggleBookmark, writeProgress } from "./progress.js";
+import { readProgress, setCoursePosition, setLessonState, toggleBookmark, writeProgress } from "./progress.js";
 
 const lessonId = document.documentElement.dataset.lessonId;
 const lesson = getLesson(lessonId);
@@ -19,7 +20,7 @@ function renderLesson(content, curriculumLesson) {
   document.title = `${content.title} — LearnPiano`;
 
   const toolbar = makeElement("div", "lesson-toolbar");
-  toolbar.append(makeLink("../../learn/index.html#keyboard", `‹ Chapter ${chapter.number}`, "lesson-back"));
+  toolbar.append(makeLink(`../../learn/index.html#${chapter.id}`, `‹ Chapter ${chapter.number}`, "lesson-back"));
   const bookmarkButton = makeElement("button", "bookmark-button", "");
   bookmarkButton.type = "button";
   bookmarkButton.setAttribute("aria-pressed", "false");
@@ -72,6 +73,7 @@ function renderSection(section) {
   sectionElement.append(makeElement("h2", "", title));
   appendParagraphs(sectionElement, section.paragraphs);
   if (section.diagram) sectionElement.append(createKeyboardDiagram(section.diagram));
+  if (section.component === "note-recognition") sectionElement.append(createNoteRecognitionPractice());
   if (section.list) appendList(sectionElement, section.list, section.kind === "practice");
   if (section.closing) sectionElement.append(makeElement("p", "lesson-closing", section.closing));
   return sectionElement;
@@ -158,8 +160,12 @@ function renderLessonNavigation(content, curriculumLesson, chapter, lessonNumber
   nav.setAttribute("aria-label", "Lesson navigation");
   nav.append(makeElement("span", "lesson-position", `Lesson ${lessonNumber} of ${chapter.lessonIds.length}`));
   const next = content.nextLessonId ? getLesson(content.nextLessonId) : null;
+  const previous = content.previousLessonId ? getLesson(content.previousLessonId) : null;
+  if (previous?.status === "published") nav.append(makeLink(`../../lessons/${previous.id}/`, `← Previous: ${previous.title}`, "lesson-previous"));
   if (next?.status === "published") {
-    nav.append(makeLink(`../../lessons/${next.id}/`, `Next: ${next.title} →`, "lesson-next"));
+    const link = makeLink(`../../lessons/${next.id}/`, `Next: ${next.title} →`, "lesson-next");
+    link.addEventListener("click", () => writeProgress(setCoursePosition(readProgress(), next.id)));
+    nav.append(link);
   } else if (next) {
     nav.append(makeElement("p", "lesson-next-planned", `Next: ${next.title} · Planned`));
   } else {

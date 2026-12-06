@@ -10,7 +10,7 @@ LearnPiano is a buildless static site: semantic HTML pages load CSS and vanilla 
 - `learn/index.html`, `explore/index.html`, `my-learning/index.html` — the three other destinations.
 - `content/curriculum.js` — the single source for chapter/lesson identifiers, order, objectives, availability, and Explore topics.
 - `content/lessons/` — lesson prose and teaching data keyed to existing curriculum IDs.
-- `src/` — small page controllers, a reusable lesson renderer, keyboard diagram component, self-check helper, and versioned progress helpers.
+- `src/` — small page controllers, a reusable lesson renderer, keyboard diagram component, optional note-recognition practice component, self-check helper, and versioned progress helpers.
 - `lessons/<lesson-id>/` — stable, directly navigable lesson entry pages that load shared rendering code and styles via relative paths.
 - `styles/` — shared design tokens and components, with page stylesheets.
 - `tests/` — Node's built-in test-runner checks.
@@ -23,7 +23,7 @@ Only lessons marked `published` in the curriculum can be opened. Home, Learn, an
 
 ## Incremental extensions
 
-Keep course data independent from page rendering. Lessons can refer to small, replaceable keyboard diagrams, notation views, short audio examples, or practice prompts when needed. Step 02's static SVG keyboard is created by a small shared component; it uses labels and captions as well as color. Do not create a general music engine in anticipation of future work.
+Keep course data independent from page rendering. Lessons can refer to small, replaceable keyboard diagrams, notation views, short audio examples, or practice prompts when needed. Static keyboard diagrams are created by a shared SVG component; it uses labels and captions as well as color. Step 03 adds semantic natural-note and octave variants, plus a standalone note-recognition practice component. Do not create a general music engine in anticipation of future work.
 
 ## Validation and deployment
 

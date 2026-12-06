@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { keyboard01 } from "../content/lessons/keyboard-01.js";
+import { keyboard02 } from "../content/lessons/keyboard-02.js";
 import { lessonContentById } from "../content/lessons/index.js";
 import { getLesson } from "../content/curriculum.js";
 import { buildKeyboardDiagramModel, getKeyboardLayout } from "../src/components/keyboard-diagram.js";
@@ -18,6 +19,20 @@ test("first lesson content matches its published curriculum identity", () => {
   assert.equal(keyboard01.sections.some(({ kind }) => kind === "practice"), true);
   assert.equal(keyboard01.sections.some(({ kind }) => kind === "details"), true);
   assert.equal(keyboard01.selfChecks.length, 2);
+});
+
+test("second lesson teaches the natural-note map, octaves, Middle C and physical practice", () => {
+  assert.equal(keyboard02.id, "keyboard-02");
+  assert.equal(lessonContentById[keyboard02.id], keyboard02);
+  assert.equal(getLesson(keyboard02.id).status, "published");
+  assert.equal(keyboard02.objectives.length, 3);
+  assert.ok(keyboard02.sections.some(({ diagram }) => diagram?.variant === "landmarks"));
+  assert.ok(keyboard02.sections.some(({ diagram }) => diagram?.variant === "octaves"));
+  assert.ok(keyboard02.sections.some(({ component }) => component === "note-recognition"));
+  assert.equal(keyboard02.sections.find(({ id }) => id === "try-it").list.length, 5);
+  assert.equal(keyboard02.selfChecks.length, 5);
+  assert.match(keyboard02.sections.find(({ id }) => id === "middle-c").paragraphs.join(" "), /40th key from the left/);
+  assert.match(keyboard02.sections.find(({ id }) => id === "middle-c").paragraphs.join(" "), /Smaller keyboards/);
 });
 
 test("keyboard diagram model places black keys in correct groups and highlights C", () => {
@@ -37,6 +52,8 @@ test("keyboard labels retain readable size at the agreed responsive widths", asy
   assert.match(css, /\.lesson-main \{ max-width: 600px/);
   assert.match(css, /\.lesson-main \{ width: min\(calc\(100% - 32px\), 600px\)/);
   assert.match(css, /\.keyboard-group-label, \.keyboard-pattern-label \{[^}]*font: 700 17px/);
+  assert.match(css, /\.keyboard-octave-label \{[^}]*font: 18px/);
+  assert.match(css, /\.keyboard-middle-c-label \{[^}]*font: 700 20px/);
   const viewBoxWidth = getKeyboardLayout(2).whiteKeys.length * 28;
   const widths = [360, 390, 430, 1280];
   for (const viewportWidth of widths) {
