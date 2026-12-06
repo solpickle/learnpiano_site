@@ -4,10 +4,14 @@ import { readFile } from "node:fs/promises";
 import { keyboard01 } from "../content/lessons/keyboard-01.js";
 import { keyboard02 } from "../content/lessons/keyboard-02.js";
 import { keyboard03 } from "../content/lessons/keyboard-03.js";
+import { keyboard04 } from "../content/lessons/keyboard-04.js";
+import { keyboard05 } from "../content/lessons/keyboard-05.js";
+import { getSong, maryHadALittleLamb, hotCrossBuns } from "../content/music.js";
 import { lessonContentById } from "../content/lessons/index.js";
 import { getLesson } from "../content/curriculum.js";
 import { buildKeyboardDiagramModel, getKeyboardLayout } from "../src/components/keyboard-diagram.js";
-import { buildMusicalExerciseModel, getExerciseActionDescription } from "../src/components/musical-exercise.js";
+import { buildMelodyExerciseFromSong, buildMusicalExerciseModel, getExerciseActionDescription } from "../src/components/musical-exercise.js";
+import { buildStaffDiagramModel, createStaffDiagram } from "../src/components/staff-diagram.js";
 import { evaluateSelfCheck, getSelfCheckQuestions } from "../src/lesson-utils.js";
 
 test("first lesson content matches its published curriculum identity", () => {
@@ -56,12 +60,13 @@ test("third lesson teaches fingers, relaxed technique, practice and a familiar m
   assert.deepEqual(blackThree.map(({ keyAnnotations }) => keyAnnotations.map(({ finger }) => finger)), [[2, 3, 4], [4, 3, 2]]);
   const positions = keyboard03.sections.find(({ id }) => id === "white-key-positions").diagrams;
   assert.deepEqual(positions.map(({ keyAnnotations }) => keyAnnotations.map(({ finger }) => finger)), [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]]);
-  const melody = keyboard03.sections.find(({ id }) => id === "mary-melody").exercise.versions[0].measures;
-  assert.deepEqual(melody[0].beats.map(({ note, finger }) => [note, finger]), [["E4", "3"], ["D4", "2"], ["C4", "1"], ["D4", "2"]]);
+  const lesson3Melody = keyboard03.sections.find(({ id }) => id === "mary-melody").songExercise;
+  const melody = buildMelodyExerciseFromSong(getSong(lesson3Melody.songId), lesson3Melody.options).versions[0].phrases[0].measures;
+  assert.deepEqual(melody[0].beats.map(({ note, finger }) => [note, finger]), [["E4", 3], ["D4", 2], ["C4", 1], ["D4", 2]]);
   assert.deepEqual(melody[1].beats.map(({ note, duration, action }) => [note, duration, action]), [["E4", "1 beat", "new"], ["E4", "1 beat", "repeat"], ["E4", "2 beats · hold", "hold"], ["—", "continue", "sustain"]]);
-  assert.deepEqual(melody[1].beats.map(getExerciseActionDescription), ["press", "press again", "hold for 2 beats", "continue holding; no new press"]);
+  assert.deepEqual(melody[1].beats.map(getExerciseActionDescription), ["press", "press again", "press again; hold for 2 beats", "continue holding; no new press"]);
   assert.equal(melody[1].beats[2].duration, "2 beats · hold", "the final E remains held for two beats");
-  assert.match(keyboard03.sections.find(({ id }) => id === "mary-melody").exercise.description, /neither a rest nor a new key press/);
+  assert.match(lesson3Melody.options.description, /neither a rest nor a new key press/);
   const twoHand = buildMusicalExerciseModel(keyboard03.sections.find(({ id }) => id === "two-hand-movements").exercise)[0];
   assert.deepEqual(twoHand.alignedPairs.map(({ rh, lh }) => [rh.note, lh.note]), [["C4", "C3"], ["D4", "D3"], ["E4", "E3"]]);
   assert.throws(() => buildMusicalExerciseModel({ type: "two-hand", variations: [{ beats: [{ rh: { note: "C4" } }] }] }), /aligned RH and LH/);
@@ -70,6 +75,52 @@ test("third lesson teaches fingers, relaxed technique, practice and a familiar m
   assert.equal(homework.groups.some(({ title }) => title === "Optional challenge"), true);
   assert.equal(keyboard03.previousLessonId, "keyboard-02");
   assert.equal(keyboard03.nextLessonId, "keyboard-04");
+});
+
+test("Step 05 publishes five-finger patterns and two consistent beginner song arrangements", () => {
+  assert.equal(lessonContentById[keyboard04.id], keyboard04);
+  assert.equal(lessonContentById[keyboard05.id], keyboard05);
+  assert.equal(getLesson("keyboard-04").status, "published");
+  assert.equal(getLesson("keyboard-05").status, "published");
+  assert.equal(keyboard04.previousLessonId, "keyboard-03");
+  assert.equal(keyboard04.nextLessonId, "keyboard-05");
+  assert.equal(keyboard05.previousLessonId, "keyboard-04");
+  assert.equal(keyboard05.nextLessonId, "keyboard-06");
+  const patternsSection = keyboard04.sections.find(({ id }) => id === "ascending-descending");
+  const patternModel = buildMusicalExerciseModel(patternsSection.exercise);
+  assert.deepEqual(patternModel[0].rightHand.map(({ note, finger }) => [note, finger]), [["C4",1],["D4",2],["E4",3],["F4",4],["G4",5]]);
+  assert.deepEqual(patternModel[0].leftHand.map(({ note, finger }) => [note, finger]), [["C3",5],["D3",4],["E3",3],["F3",2],["G3",1]]);
+  assert.deepEqual(maryHadALittleLamb.measures.map(({ events }) => events.reduce((total, event) => total + (typeof event === "string" ? 1 : event.beats), 0)), Array(8).fill(4));
+  assert.deepEqual(hotCrossBuns.measures.map(({ events }) => events.reduce((total, event) => total + (typeof event === "string" ? 1 : event.beats), 0)), Array(6).fill(4));
+  const mary = buildMelodyExerciseFromSong(maryHadALittleLamb, { hands: ["right"], octaveByHand: { right: 4 }, fingerByNote: { right: { C: 1, D: 2, E: 3, G: 5 } } }).versions[0];
+  const finalE = mary.phrases.flatMap(({ measures }) => measures).find(({ number }) => number === 2).beats;
+  assert.deepEqual(finalE.map(({ note, action, durationBeats }) => [note, action, durationBeats]), [["E4","new",1],["E4","repeat",1],["E4","hold",2],["—","sustain",undefined]]);
+  assert.deepEqual(finalE.map(getExerciseActionDescription), ["press", "press again", "press again; hold for 2 beats", "continue holding; no new press"]);
+  assert.match(keyboard04.sections.find(({ id }) => id === "mary-song").songExercise.songId, /mary-had-a-little-lamb/);
+  assert.match(keyboard04.sections.find(({ id }) => id === "hot-cross-buns").songExercise.songId, /hot-cross-buns/);
+  assert.ok(keyboard05.sections.some(({ component }) => component === "staff-score"));
+});
+
+test("static treble staff maps C4–G4 and durations to accurate noteheads", () => {
+  const model = buildStaffDiagramModel({ notes: [{ note: "C4" }, { note: "D4" }, { note: "E4" }, { note: "F4" }, { note: "G4" }, { note: "G4", value: "half" }, { note: "C4", value: "whole" }] });
+  assert.deepEqual(model.notes.map(({ note, y, duration }) => [note, y, duration]), [["C4",116,"quarter"],["D4",108,"quarter"],["E4",100,"quarter"],["F4",92,"quarter"],["G4",84,"quarter"],["G4",84,"half"],["C4",116,"whole"]]);
+  assert.equal(model.totalBeats, 11);
+  assert.throws(() => buildStaffDiagramModel({ notes: [{ note: "A4" }] }), /support C4 through G4/);
+});
+
+test("staff SVG instances have unique, valid accessible title and description references", () => {
+  const documentStub = {
+    createElement: (tagName) => svgStubElement(tagName),
+    createElementNS: (_namespace, tagName) => svgStubElement(tagName),
+  };
+  const config = { title: "Five notes", description: "C4 through G4 on the staff.", notes: [{ note: "C4" }, { note: "G4" }], showNoteNames: true };
+  const figures = [createStaffDiagram(config, documentStub), createStaffDiagram(config, documentStub)];
+  const elements = figures.flatMap(collectStubElements);
+  const ids = elements.map(({ attributes }) => attributes.id).filter(Boolean);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const svg of elements.filter(({ tagName }) => tagName === "svg")) {
+    assert.ok(svg.attributes["aria-labelledby"].split(/\s+/).every((reference) => ids.includes(reference)));
+  }
 });
 
 test("finger and posture SVG title and description references are unique and valid", async () => {

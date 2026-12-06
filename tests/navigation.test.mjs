@@ -5,6 +5,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keyboard02 } from "../content/lessons/keyboard-02.js";
 import { keyboard03 } from "../content/lessons/keyboard-03.js";
+import { keyboard04 } from "../content/lessons/keyboard-04.js";
+import { keyboard05 } from "../content/lessons/keyboard-05.js";
 import { lessonContentById } from "../content/lessons/index.js";
 import { buildKeyboardDiagramModel } from "../src/components/keyboard-diagram.js";
 import { createNaturalNotePicker } from "../src/components/note-recognition.js";
@@ -53,7 +55,7 @@ test("all four app destinations are linked from the homepage and share navigatio
 
 test("static relative page and asset paths resolve under a repository subpath", async () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "lessons/keyboard-01/index.html", "lessons/keyboard-02/index.html", "lessons/keyboard-03/index.html"];
+  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "lessons/keyboard-01/index.html", "lessons/keyboard-02/index.html", "lessons/keyboard-03/index.html", "lessons/keyboard-04/index.html", "lessons/keyboard-05/index.html"];
   for (const page of pages) {
     const source = await readFile(resolve(root, page), "utf8");
     const links = [...source.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);
@@ -79,10 +81,16 @@ test("Lesson 2 is registered, linked to Lesson 1, and points to the next curricu
   assert.deepEqual(buildKeyboardDiagramModel("octaves", 2, { startOctave: 3 }).highlightedWhiteIndices, [0, 7, 14]);
 });
 
-test("Lesson 3 is directly navigable and leaves Lesson 4 planned", async () => {
+test("Lessons 3 through 5 are directly navigable and leave Lesson 6 planned", async () => {
   assert.equal(lessonContentById["keyboard-03"], keyboard03);
   assert.equal(keyboard03.previousLessonId, "keyboard-02");
   assert.equal(keyboard03.nextLessonId, "keyboard-04");
+  assert.equal(lessonContentById["keyboard-04"], keyboard04);
+  assert.equal(keyboard04.previousLessonId, "keyboard-03");
+  assert.equal(keyboard04.nextLessonId, "keyboard-05");
+  assert.equal(lessonContentById["keyboard-05"], keyboard05);
+  assert.equal(keyboard05.previousLessonId, "keyboard-04");
+  assert.equal(keyboard05.nextLessonId, "keyboard-06");
   const page = await readFile(new URL("../lessons/keyboard-03/index.html", import.meta.url), "utf8");
   assert.match(page, /data-lesson-id="keyboard-03"/);
   const lessonController = await readFile(new URL("../src/lesson-page.js", import.meta.url), "utf8");
@@ -90,6 +98,10 @@ test("Lesson 3 is directly navigable and leaves Lesson 4 planned", async () => {
   assert.match(lessonController, /link\.addEventListener\("click", \(\) => writeProgress\(setCoursePosition/);
   assert.match(lessonController, /content\.nextLessonId/);
   assert.match(page, /\.\.\/\.\.\/styles\/lesson\.css/);
+  for (const id of ["keyboard-04", "keyboard-05"]) {
+    const nextPage = await readFile(new URL(`../lessons/${id}/index.html`, import.meta.url), "utf8");
+    assert.match(nextPage, new RegExp(`data-lesson-id="${id}"`));
+  }
 });
 
 test("note practice picker covers every natural note and avoids repeated cycle boundaries", () => {

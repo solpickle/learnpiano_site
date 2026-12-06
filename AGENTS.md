@@ -1,6 +1,6 @@
 # LearnPiano project guide
 
-Future agents must read this file and `ROADMAP.md` before making changes. Implement only the currently approved step. Steps 01–03 are complete; Step 04 adds `keyboard-03` and reusable physical-practice presentation. Stop before beginning Step 05 without explicit user approval.
+Future agents must read this file and `ROADMAP.md` before making changes. Implement only the currently approved step. Steps 01–04 are complete and deployed. Step 05 adds `keyboard-04` and `keyboard-05`, five-finger patterns and a limited static treble-staff component. Stop before beginning Step 06 without explicit user approval.
 
 ## Permanent product principles
 
@@ -67,9 +67,9 @@ This is a lightweight educational website, not a DAW, piano simulator, or music-
 
 ## Scope boundaries
 
-Step 01 provides the standalone foundation, homepage, four destinations, seven-chapter/52-lesson manifest, Explore introduction, My Learning state, versioned progress utility, documentation, tests, and Pages workflow. Step 02 adds the first lesson and shared reader. Step 03 adds the second lesson, reusable SVG diagram extensions and optional natural-note practice. Step 04 adds only the third lesson, finger annotations, simple musical-exercise presentation, posture illustration and static practice plan. Do not implement later curriculum lessons or speculative music systems without approval.
+Step 01 provides the standalone foundation, homepage, four destinations, seven-chapter/52-lesson manifest, Explore introduction, My Learning state, versioned progress utility, documentation, tests, and Pages workflow. Step 02 adds the first lesson and shared reader. Step 03 adds the second lesson, reusable SVG diagram extensions and optional natural-note practice. Step 04 adds the third lesson, finger annotations, simple musical-exercise presentation, posture illustration and static practice plan. Step 05 adds two lessons on five-finger patterns and first staff reading, plus static beginner arrangements for Mary Had a Little Lamb and Hot Cross Buns. Keep letter-note, staff, fingering and accompaniment representations aligned from shared song data wherever practical. Do not implement later curriculum lessons or speculative music systems without approval.
 
-Out of scope through Step 04: lessons beyond `keyboard-03`, complete scale fingering or thumb-under technique, formal staff notation, full-song collections, Practice Library, interactive piano simulator, Web Audio or sampled piano, notation rendering libraries, complex animation, MIDI, microphone input, metronome, performance scoring, persistent homework tracking, chord/scale engine, authentication, backend/cloud database, AI tutor, gamification, offline PWA, and unnecessary libraries.
+Out of scope through Step 05: lessons beyond `keyboard-05`, complete scale fingering or thumb-under technique, notation outside the current C4–G4 treble-staff scope, notation libraries/engines, large song collections, Practice Library, interactive piano simulator, Web Audio or sampled piano, complex animation, MIDI, microphone input, metronome, performance scoring, persistent homework tracking, chord/scale engine, authentication, backend/cloud database, AI tutor, gamification, offline PWA, and unnecessary libraries.
 
 ## Workflow
 

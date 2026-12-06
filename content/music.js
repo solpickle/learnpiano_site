@@ -1,0 +1,58 @@
+const maryMeasures = [
+  ["E", "D", "C", "D"],
+  ["E", "E", { note: "E", beats: 2 }],
+  ["D", "D", { note: "D", beats: 2 }],
+  ["E", "G", { note: "G", beats: 2 }],
+  ["E", "D", "C", "D"],
+  ["E", "E", "E", "E"],
+  ["D", "D", "E", "D"],
+  [{ note: "C", beats: 4 }],
+];
+
+const hotCrossMeasures = [
+  [{ note: "E", beats: 2 }, { note: "D", beats: 2 }],
+  [{ note: "C", beats: 4 }],
+  ["C", "C", "C", "C"],
+  ["D", "D", "D", "D"],
+  [{ note: "E", beats: 2 }, { note: "D", beats: 2 }],
+  [{ note: "C", beats: 4 }],
+];
+
+const toMeasures = (measures) => measures.map((events, index) => ({
+  number: index + 1,
+  events: events.map((event) => typeof event === "string" ? { note: event, beats: 1 } : { ...event }),
+}));
+
+export const maryHadALittleLamb = Object.freeze({
+  id: "mary-had-a-little-lamb",
+  title: "Mary Had a Little Lamb",
+  version: "Simple beginner arrangement in C major, 4/4",
+  timeSignature: [4, 4],
+  phrases: [
+    { title: "Phrase 1 · Measures 1–2", measureNumbers: [1, 2] },
+    { title: "Phrase 2 · Measures 3–4", measureNumbers: [3, 4] },
+    { title: "Phrase 3 · Measures 5–6", measureNumbers: [5, 6] },
+    { title: "Phrase 4 · Measures 7–8", measureNumbers: [7, 8] },
+  ],
+  measures: toMeasures(maryMeasures),
+});
+
+export const hotCrossBuns = Object.freeze({
+  id: "hot-cross-buns",
+  title: "Hot Cross Buns",
+  version: "Simplified six-measure beginner arrangement in C major, 4/4",
+  timeSignature: [4, 4],
+  phrases: [
+    { title: "Phrase 1 · Measures 1–2", measureNumbers: [1, 2] },
+    { title: "Phrase 2 · Measures 3–4", measureNumbers: [3, 4] },
+    { title: "Phrase 3 · Measures 5–6", measureNumbers: [5, 6] },
+  ],
+  measures: toMeasures(hotCrossMeasures),
+});
+
+export const songs = Object.freeze({
+  [maryHadALittleLamb.id]: maryHadALittleLamb,
+  [hotCrossBuns.id]: hotCrossBuns,
+});
+
+export const getSong = (id) => songs[id];

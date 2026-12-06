@@ -45,4 +45,8 @@ The shared keyboard SVG can show natural-note labels, black-key landmark groups,
 
 ## Step 04 illustrations and exercise layout
 
+## Step 05 notation and practice diagrams
+
+Five-finger patterns and melody cells use the existing powder-blue and sage surfaces, concise labels, and compact spacing that can wrap naturally at phone widths. Static staff diagrams use the same charcoal ink and sage noteheads. The reusable staff component is intentionally limited to treble C4–G4, a ledger line for Middle C, quarter/half/whole noteheads, bar lines, and optional note/finger labels. Pair staff phrases with their familiar keyboard positions; do not add a second visual system or a full notation library for this step.
+
 Use the existing centered lesson column for hand, posture and keyboard illustrations. Finger markers are numbered, carry RH/LH text context in captions and descriptions, and use restrained blue and sage accents. Keep single-hand musical examples compact and align RH/LH notes in semantic tables for simultaneous patterns. Split phrase measures for phone widths instead of shrinking them. Present Practice & Homework as a static list with a suggested, optional duration; do not add tracking controls, progress indicators or sidebars. Keep the same layout and components on mobile and desktop.
