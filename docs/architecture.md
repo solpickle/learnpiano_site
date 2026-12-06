@@ -23,7 +23,7 @@ Only lessons marked `published` in the curriculum can be opened. Home, Learn, an
 
 ## Incremental extensions
 
-Keep course data independent from page rendering. Lessons can refer to small, replaceable keyboard diagrams, notation views, short audio examples, or practice prompts when needed. Static keyboard diagrams are created by a shared SVG component; it uses labels and captions as well as color. Step 03 adds semantic natural-note and octave variants, plus standalone note-recognition practice. Step 04 adds finger markers to the same SVG keyboard renderer, plus compact technique illustrations, semantic exercise tables and an untracked static practice plan. Do not create a general music engine in anticipation of future work.
+Keep course data independent from page rendering. Lessons can refer to small, replaceable keyboard diagrams, notation views, short audio examples, or practice prompts when needed. Static keyboard diagrams are created by a shared SVG component; it uses labels and captions as well as color. Step 03 adds semantic natural-note and octave variants, plus standalone note-recognition practice. Step 04 adds finger markers, compact technique illustrations, semantic exercise tables and an untracked static practice plan. Step 05 keeps song events in `content/music.js`, renders short keyboard exercises with a reusable static component, and draws limited C4–G4 treble staves with a small SVG component. Align keyboard, staff and fingering representations with shared source data wherever practical. Do not create a general music engine in anticipation of future work.
 
 ## Validation and deployment
 

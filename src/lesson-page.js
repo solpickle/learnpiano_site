@@ -1,10 +1,12 @@
 import { chapters, getLesson, lessons } from "../content/curriculum.js";
+import { getSong } from "../content/music.js";
 import { lessonContentById } from "../content/lessons/index.js";
 import { createKeyboardDiagram } from "./components/keyboard-diagram.js";
 import { createNoteRecognitionPractice } from "./components/note-recognition.js";
 import { createFingerNumberingDiagram, createPostureDiagram } from "./components/technique-diagrams.js";
-import { createMusicalExercise } from "./components/musical-exercise.js";
+import { buildMelodyExerciseFromSong, createMusicalExercise } from "./components/musical-exercise.js";
 import { createPracticeHomework } from "./components/practice-homework.js";
+import { createStaffDiagram, createStaffSongScore } from "./components/staff-diagram.js";
 import { evaluateSelfCheck, getSelfCheckQuestions } from "./lesson-utils.js";
 import { readProgress, setCoursePosition, setLessonState, toggleBookmark, writeProgress } from "./progress.js";
 
@@ -81,7 +83,15 @@ function renderSection(section) {
   for (const diagram of section.diagrams ?? []) sectionElement.append(createKeyboardDiagram(diagram));
   if (section.component === "finger-numbering") sectionElement.append(createFingerNumberingDiagram());
   if (section.component === "posture") sectionElement.append(createPostureDiagram());
-  if (section.component === "musical-exercise") sectionElement.append(createMusicalExercise(section.exercise));
+  if (section.component === "musical-exercise") {
+    const songExercise = section.songExercise;
+    const exercise = songExercise
+      ? buildMelodyExerciseFromSong(getSong(songExercise.songId), songExercise.options)
+      : section.exercise;
+    sectionElement.append(createMusicalExercise(exercise));
+  }
+  if (section.component === "staff-diagram") for (const diagram of section.staffDiagrams ?? []) sectionElement.append(createStaffDiagram(diagram));
+  if (section.component === "staff-score") sectionElement.append(createStaffSongScore(getSong(section.songId), section.staffScore));
   if (section.component === "practice-homework") sectionElement.append(createPracticeHomework(section.plan));
   if (section.component === "note-recognition") sectionElement.append(createNoteRecognitionPractice());
   if (section.list) appendList(sectionElement, section.list, section.kind === "practice");

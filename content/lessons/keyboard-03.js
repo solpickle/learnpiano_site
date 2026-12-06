@@ -74,16 +74,7 @@ export const keyboard03 = {
       id: "mary-melody", number: 9, title: "A familiar phrase: Mary Had a Little Lamb",
       paragraphs: ["This traditional melody gives your fingers a short phrase to play. Start with the right hand in the C4–G4 position. Practise one measure at a time, then join them. When a note appears again on the next beat, press it again; the final E is held through beat 4 without another press.", "After a few comfortable attempts, try the phrase without looking at the finger numbers. If you like, play the same phrase one octave lower with the left hand. This is an optional variation, not a two-hand arrangement."],
       component: "musical-exercise",
-      exercise: { type: "melody", description: "Each measure has four beats. A dash in beat 4 of measure 2 means continue holding E; it is neither a rest nor a new key press.", versions: [
-        { label: "Right hand · original position", measures: [
-          { number: 1, beats: [{ note: "E4", finger: "3", duration: "1 beat", action: "new" }, { note: "D4", finger: "2", duration: "1 beat", action: "new" }, { note: "C4", finger: "1", duration: "1 beat", action: "new" }, { note: "D4", finger: "2", duration: "1 beat", action: "new" }] },
-          { number: 2, beats: [{ note: "E4", finger: "3", duration: "1 beat", action: "new" }, { note: "E4", finger: "3", duration: "1 beat", action: "repeat" }, { note: "E4", finger: "3", duration: "2 beats · hold", action: "hold" }, { note: "—", finger: "—", duration: "continue", action: "sustain" }] },
-        ] },
-        { label: "Optional left-hand variation · one octave lower", measures: [
-          { number: 1, beats: [{ note: "E3", finger: "3", duration: "1 beat", action: "new" }, { note: "D3", finger: "4", duration: "1 beat", action: "new" }, { note: "C3", finger: "5", duration: "1 beat", action: "new" }, { note: "D3", finger: "4", duration: "1 beat", action: "new" }] },
-          { number: 2, beats: [{ note: "E3", finger: "3", duration: "1 beat", action: "new" }, { note: "E3", finger: "3", duration: "1 beat", action: "repeat" }, { note: "E3", finger: "3", duration: "2 beats · hold", action: "hold" }, { note: "—", finger: "—", duration: "continue", action: "sustain" }] },
-        ] },
-      ] },
+      songExercise: { songId: "mary-had-a-little-lamb", options: { hands: ["right", "left"], octaveByHand: { right: 4, left: 3 }, fingerByNote: { right: { C: 1, D: 2, E: 3, G: 5 }, left: { C: 5, D: 4, E: 3, G: 1 } }, measureNumbers: [1, 2], description: "Each measure has four beats. A dash means continue holding the previous note; it is neither a rest nor a new key press." } },
     },
     {
       id: "practice-homework", number: 10, title: "A flexible practice plan",

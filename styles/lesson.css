@@ -116,6 +116,43 @@
 .melody-table .exercise-hold { background: #e2efe4; }
 .melody-table .exercise-sustain { color: var(--color-muted); font-style: italic; }
 .exercise-action-hint { display: block; margin-top: 2px; color: var(--color-ink); font-size: 10px; font-weight: 600; line-height: 1.2; }
+.exercise-pattern { margin-top: 9px; }
+.exercise-pattern h4, .exercise-phrase h4 { margin: 0 0 5px; color: var(--color-sage-dark); font-size: 11px; font-weight: 650; }
+.pattern-hand { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: stretch; gap: 4px; margin-top: 4px; }
+.pattern-hand-label { align-self: center; color: var(--color-ink); font-size: 10px; font-weight: 650; }
+.pattern-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(34px, 1fr)); gap: 3px; padding: 0; margin: 0; list-style: none; }
+.pattern-notes li { min-width: 0; display: grid; place-content: center; gap: 1px; min-height: 38px; border-radius: 6px; text-align: center; }
+.pattern-hand.is-right-hand .pattern-notes li { background: var(--color-blue-soft); }
+.pattern-hand.is-left-hand .pattern-notes li { background: var(--color-sage-soft); }
+.phrase-note { display: block; color: var(--color-ink); font-weight: 700; }
+.phrase-finger { display: block; color: var(--color-muted); font-size: 10px; }
+.exercise-phrase { margin-top: 9px; }
+.melody-phrase-table { font-size: 10px; }
+.melody-phrase-table th:first-child { width: 48px; }
+.melody-phrase-table th:not(:first-child) { padding-inline: 1px; font-size: 9px; }
+.melody-phrase-table td { padding: 4px 2px; }
+.melody-phrase-table .melody-repeat { background: var(--color-blue-soft); }
+.melody-phrase-table .melody-repeat .exercise-action-hint { color: var(--color-sage-dark); }
+.melody-phrase-table .melody-continuation { background: #f1f2ef; color: var(--color-muted); }
+.melody-phrase-table .melody-onset { background: #fff; }
+.staff-diagram { margin: 10px 0 0; }
+.staff-diagram svg { display: block; width: 100%; height: auto; overflow: visible; }
+.staff-diagram figcaption { margin-top: 6px; color: var(--color-muted); font-size: 11px; line-height: 1.4; }
+.staff-line { stroke: #28332f; stroke-width: 1.2; }
+.staff-treble-clef { fill: none; stroke: #28332f; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.staff-time-signature { fill: #28332f; font: 700 17px var(--font-body); }
+.staff-bar-line { stroke: #28332f; stroke-width: 1.4; }
+.staff-ledger-line { stroke: #28332f; stroke-width: 1.5; }
+.staff-notehead { stroke: #28332f; stroke-width: 1.4; }
+.staff-notehead.is-filled { fill: var(--color-sage); }
+.staff-notehead.is-open { fill: #fff; }
+.staff-note-stem { stroke: #28332f; stroke-width: 1.6; }
+.staff-note-label { fill: #28332f; font: 650 12px var(--font-body); }
+.staff-finger-label { fill: var(--color-sage-dark); font: 600 10px var(--font-body); }
+.staff-line-label { fill: var(--color-muted); font: 10px var(--font-body); }
+.staff-song-score { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin-top: 10px; }
+.staff-song-score .staff-diagram { min-width: 0; }
+.staff-song-score .staff-diagram { padding: 8px 0; border-top: 1px solid var(--color-line); }
 .practice-homework { padding: 11px; margin-top: 9px; border: 1px solid var(--color-line); border-radius: 11px; background: var(--color-surface); }
 .practice-homework > h3 { margin: 0 0 4px; font-size: 14px; }
 .practice-suggested-duration { color: var(--color-sage-dark) !important; font-weight: 600; }
@@ -133,4 +170,5 @@
   .lesson-section, .lesson-practice, .lesson-recap, .lesson-reflection { padding: 9px; }
   .lesson-heading h1 { font-size: 22px; }
   .keyboard-diagram { margin-top: 8px; }
+  .staff-song-score { grid-template-columns: minmax(0, 1fr); }
 }

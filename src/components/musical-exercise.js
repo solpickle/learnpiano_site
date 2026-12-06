@@ -14,13 +14,62 @@ export function buildMusicalExerciseModel(exercise) {
   if (exercise.type === "melody") {
     return exercise.versions.map((version) => ({
       ...version,
-      measures: version.measures.map((measure) => ({
-        ...measure,
-        beats: measure.beats.map((event, index) => ({ beat: index + 1, ...event })),
-      })),
+      measures: version.measures?.map(modelMeasure),
+      phrases: version.phrases?.map((phrase) => ({ ...phrase, measures: phrase.measures.map(modelMeasure) })),
     }));
   }
+  if (exercise.type === "patterns") {
+    for (const pattern of exercise.patterns) {
+      if (!pattern.rightHand?.length || !pattern.leftHand?.length || pattern.rightHand.length !== pattern.leftHand.length) {
+        throw new TypeError("Pattern exercises require equal, non-empty RH and LH note sequences.");
+      }
+    }
+    return exercise.patterns;
+  }
   throw new RangeError(`Unknown musical exercise type: ${exercise.type}`);
+}
+
+function modelMeasure(measure) {
+  return { ...measure, beats: measure.beats.map((event, index) => ({ beat: index + 1, ...event })) };
+}
+
+export function buildMelodyExerciseFromSong(song, { hands = ["right"], octaveByHand, fingerByNote, measureNumbers, description = `${song.title} · ${song.version}` } = {}) {
+  const phrases = measureNumbers
+    ? [{ title: `Opening phrase · Measures ${measureNumbers[0]}–${measureNumbers.at(-1)}`, measureNumbers }]
+    : song.phrases;
+  return {
+    type: "melody",
+    description,
+    versions: hands.map((hand) => {
+      const octave = octaveByHand[hand];
+      let previousNote;
+      const measures = song.measures.map((measure) => {
+        const beats = [];
+        for (const sourceEvent of measure.events) {
+          const event = typeof sourceEvent === "string" ? { note: sourceEvent, beats: 1 } : sourceEvent;
+          const repeated = previousNote === event.note;
+          beats.push({
+            note: `${event.note}${octave}`,
+            finger: fingerByNote[hand][event.note],
+            action: event.beats > 1 ? "hold" : repeated ? "repeat" : "new",
+            repeated,
+            durationBeats: event.beats,
+            duration: event.beats === 1 ? "1 beat" : `${event.beats} beats · hold`,
+          });
+          previousNote = event.note;
+          for (let beat = 1; beat < event.beats; beat += 1) beats.push({ note: "—", finger: "—", action: "sustain", duration: "continue" });
+        }
+        return { number: measure.number, beats };
+      });
+      return {
+        label: hand === "right" ? "Right hand" : "Left hand · one octave lower",
+        phrases: phrases.map((phrase) => ({
+          title: phrase.title,
+          measures: measures.filter(({ number }) => phrase.measureNumbers.includes(number)),
+        })),
+      };
+    }),
+  };
 }
 
 export function createMusicalExercise(exercise, doc = globalThis.document) {
@@ -33,14 +82,47 @@ export function createMusicalExercise(exercise, doc = globalThis.document) {
   for (const version of buildMusicalExerciseModel(exercise)) {
     const group = doc.createElement("section");
     group.className = "musical-exercise-version";
-    const heading = doc.createElement("h3");
-    heading.textContent = version.label;
-    group.append(heading);
+    if (exercise.type !== "patterns") {
+      const heading = doc.createElement("h3");
+      heading.textContent = version.label;
+      group.append(heading);
+    }
     if (exercise.type === "two-hand") renderTwoHand(version, group, doc);
+    else if (exercise.type === "patterns") renderPatterns(version, group, doc);
     else renderMelody(version, group, doc);
     figure.append(group);
   }
   return figure;
+}
+
+function renderPatterns(pattern, parent, doc) {
+  const block = doc.createElement("section");
+  block.className = "exercise-pattern";
+  block.append(createCell(doc, "h4", pattern.label));
+  for (const [hand, key, handClass] of [["Right hand", "rightHand", "is-right-hand"], ["Left hand", "leftHand", "is-left-hand"]]) {
+    const row = doc.createElement("div");
+    row.className = `pattern-hand ${handClass}`;
+    const label = doc.createElement("span");
+    label.className = "pattern-hand-label";
+    label.textContent = hand;
+    const list = doc.createElement("ol");
+    list.className = "pattern-notes";
+    for (const { note, finger } of pattern[key]) {
+      const item = doc.createElement("li");
+      item.setAttribute("aria-label", `${note}, finger ${finger}`);
+      const noteName = doc.createElement("span");
+      noteName.className = "phrase-note";
+      noteName.textContent = note;
+      const number = doc.createElement("span");
+      number.className = "phrase-finger";
+      number.textContent = String(finger);
+      item.append(noteName, number);
+      list.append(item);
+    }
+    row.append(label, list);
+    block.append(row);
+  }
+  parent.append(block);
 }
 
 function renderTwoHand(version, parent, doc) {
@@ -73,6 +155,10 @@ function renderTwoHand(version, parent, doc) {
 }
 
 function renderMelody(version, parent, doc) {
+  if (version.phrases?.length) {
+    for (const phrase of version.phrases) renderMelodyPhrase(phrase, parent, doc);
+    return;
+  }
   for (const measure of version.measures) {
     const block = doc.createElement("div");
     block.className = "exercise-measure";
@@ -93,6 +179,60 @@ function renderMelody(version, parent, doc) {
     block.append(table);
     parent.append(block);
   }
+}
+
+function renderMelodyPhrase(phrase, parent, doc) {
+  const block = doc.createElement("div");
+  block.className = "exercise-phrase";
+  block.append(createCell(doc, "h4", phrase.title));
+  const table = doc.createElement("table");
+  table.className = "exercise-table melody-phrase-table";
+  const head = doc.createElement("thead");
+  const header = doc.createElement("tr");
+  header.append(createCell(doc, "th", "Measure", "col"));
+  for (let beat = 1; beat <= 4; beat += 1) header.append(createCell(doc, "th", `Beat ${beat}`, "col"));
+  head.append(header);
+  table.append(head);
+  const body = doc.createElement("tbody");
+  for (const measure of phrase.measures) {
+    const row = doc.createElement("tr");
+    row.append(createCell(doc, "th", String(measure.number).padStart(2, "0"), "row"));
+    for (const event of measure.beats) row.append(createPhraseCell(event, doc));
+    body.append(row);
+  }
+  table.append(body);
+  block.append(table);
+  parent.append(block);
+}
+
+function createPhraseCell(event, doc) {
+  const cell = doc.createElement("td");
+  cell.className = event.action === "sustain" ? "melody-continuation" : event.action === "repeat" || event.repeated ? "melody-repeat" : "melody-onset";
+  const note = doc.createElement("span");
+  note.className = "phrase-note";
+  note.textContent = event.note;
+  cell.append(note);
+  if (event.action === "sustain") {
+    cell.setAttribute("aria-label", `Continuation, ${getExerciseActionDescription(event)}`);
+    const hint = doc.createElement("span");
+    hint.className = "exercise-action-hint";
+    hint.textContent = "Continue holding";
+    cell.append(hint);
+  } else {
+    if (event.finger !== undefined && event.finger !== null) {
+      const finger = doc.createElement("span");
+      finger.className = "phrase-finger";
+      finger.textContent = `Finger ${event.finger}`;
+      cell.append(finger);
+    }
+    if (event.action === "repeat" || event.repeated) {
+      const hint = doc.createElement("span");
+      hint.className = "exercise-action-hint";
+      hint.textContent = "Press again";
+      cell.append(hint);
+    }
+  }
+  return cell;
 }
 
 function createMelodyCell(event, key, doc) {
@@ -135,7 +275,7 @@ export function getExerciseActionDescription(event) {
   return {
     new: "press",
     repeat: "press again",
-    hold: `hold for ${duration.split("·")[0].trim()}`,
+    hold: `${event.repeated ? "press again; " : ""}hold for ${duration.split("·")[0].trim()}`,
     sustain: "continue holding; no new press",
   }[action] ?? action;
 }
