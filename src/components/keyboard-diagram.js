@@ -8,11 +8,11 @@ export function getKeyboardLayout(octaves = 2, startOctave = 4) {
   return {
     octaves, startOctave,
     whiteKeys: Array.from({ length: octaves * 7 + 1 }, (_, index) => ({ index, note: noteNames[index % 7], octave: Math.floor(index / 7), absoluteOctave: startOctave + Math.floor(index / 7) })),
-    blackKeys: Array.from({ length: octaves }, (_, octave) => blackKeyPairs.map((pair) => ({ ...pair, octave, whiteIndexAfter: octave * 7 + pair.whiteIndexInOctave + 1 }))).flat(),
+    blackKeys: Array.from({ length: octaves }, (_, octave) => blackKeyPairs.map((pair) => ({ ...pair, octave, whiteIndexAfter: octave * 7 + pair.whiteIndexInOctave + 1 }))).flat().map((key, index) => ({ ...key, index })),
   };
 }
 export function buildKeyboardDiagramModel(variant, octaves = 2, options = {}) {
-  if (!["groups", "patterns", "notes", "landmarks", "direction", "octaves"].includes(variant)) throw new RangeError(`Unknown keyboard diagram variant: ${variant}`);
+  if (!["groups", "patterns", "notes", "landmarks", "direction", "octaves", "finger-placement"].includes(variant)) throw new RangeError(`Unknown keyboard diagram variant: ${variant}`);
   const layout = getKeyboardLayout(octaves, options.startOctave ?? 4);
   const groups = Array.from({ length: octaves }, (_, octave) => [
     { octave, type: "two", label: "Group of two black keys", startWhiteIndex: octave * 7, endWhiteIndex: octave * 7 + 3 },
@@ -38,6 +38,8 @@ export function createKeyboardDiagram(config, doc = globalThis.document) {
   model.whiteKeys.forEach((key) => {
     const highlighted = model.highlightedWhiteIndices.includes(key.index);
     let fillClass = highlighted ? "is-highlighted" : "";
+    if (highlighted && config.highlightTone === "blue") fillClass = "is-blue";
+    if (highlighted && config.highlightTone === "green") fillClass = "is-green";
     if (variant === "landmarks") fillClass = key.index % 7 < 3 ? "is-blue" : "is-green";
     if (variant === "octaves" && key.note === "C") fillClass = key.index === 7 ? "is-highlighted" : "is-blue";
     svg.append(svgElement(doc, "rect", { class: `keyboard-white-key ${fillClass}`, x: key.index * keyWidth, y: variant === "octaves" ? 38 : 38, width: keyWidth, height: 122, rx: 1 }));
@@ -55,15 +57,15 @@ export function createKeyboardDiagram(config, doc = globalThis.document) {
     svg.append(svgElement(doc, "rect", { class: "keyboard-pattern-outline", x, y: 29, width: patternWidth, height: 137, rx: 5 }));
     svg.append(svgElement(doc, "text", { class: "keyboard-pattern-label", x: x + patternWidth / 2, y: 20, "text-anchor": "middle" }, pattern.label));
   });
-  if (["notes", "landmarks", "octaves"].includes(variant)) {
+  if (["notes", "landmarks", "octaves"].includes(variant) || (variant === "finger-placement" && config.showNaturalLabels)) {
     model.whiteKeys.forEach((key) => {
-      const show = variant === "landmarks" || (variant === "octaves" && key.note === "C") || (variant === "notes" && model.highlightedWhiteIndices.includes(key.index));
+      const show = variant === "landmarks" || (variant === "octaves" && key.note === "C") || (variant === "notes" && model.highlightedWhiteIndices.includes(key.index)) || (variant === "finger-placement" && config.showNaturalLabels && model.highlightedWhiteIndices.includes(key.index));
       if (!show) return;
-      const label = variant === "octaves" ? `${key.note}${key.absoluteOctave}` : key.note;
+      const label = variant === "octaves" || config.showOctaveNumbers ? `${key.note}${key.absoluteOctave}` : key.note;
       svg.append(svgElement(doc, "text", { class: "keyboard-note-label", x: key.index * keyWidth + keyWidth / 2, y: 151, "text-anchor": "middle" }, label));
     });
   }
-  if (variant === "notes") model.highlightedWhiteIndices.forEach((index) => {
+  if (variant === "notes" && config.showArrows !== false) model.highlightedWhiteIndices.forEach((index) => {
     const x = index * keyWidth + keyWidth / 2;
     svg.append(svgElement(doc, "path", { class: "keyboard-note-arrow", d: `M ${x} 200 V 172 M ${x} 172 l -5 7 M ${x} 172 l 5 7` }));
   });
@@ -79,6 +81,19 @@ export function createKeyboardDiagram(config, doc = globalThis.document) {
     svg.append(svgElement(doc, "path", { class: "keyboard-note-arrow", d: `M 8 192 H ${width - 8} M ${width - 8} 192 l -8 -5 M ${width - 8} 192 l -8 5` }));
     svg.append(svgElement(doc, "text", { class: "keyboard-direction-label", x: 2, y: 211 }, "Lower pitch"));
     svg.append(svgElement(doc, "text", { class: "keyboard-direction-label", x: width - 2, y: 211, "text-anchor": "end" }, "Higher pitch"));
+  }
+  for (const annotation of config.keyAnnotations ?? []) {
+    const isBlack = annotation.keyType === "black";
+    const key = isBlack ? model.blackKeys[annotation.index] : model.whiteKeys[annotation.index];
+    if (!key || !Number.isInteger(annotation.finger)) continue;
+    const cx = isBlack ? key.whiteIndexAfter * keyWidth : key.index * keyWidth + keyWidth / 2;
+    const cy = isBlack ? 91 : 125;
+    const group = doc.createElementNS("http://www.w3.org/2000/svg", "g");
+    group.setAttribute("class", `keyboard-finger-annotation ${annotation.hand === "left" ? "is-left-hand" : "is-right-hand"}`);
+    group.setAttribute("aria-label", `${annotation.hand === "left" ? "Left" : "Right"} hand finger ${annotation.finger}${annotation.note ? ` on ${annotation.note}` : ""}`);
+    group.append(svgElement(doc, "circle", { class: "keyboard-finger-marker", cx, cy, r: 7.5 }));
+    group.append(svgElement(doc, "text", { class: "keyboard-finger-number", x: cx, y: cy + 3.5, "text-anchor": "middle" }, annotation.finger));
+    svg.append(group);
   }
   figure.append(svg);
   if (caption) { const figcaption = doc.createElement("figcaption"); figcaption.textContent = caption; figure.append(figcaption); }

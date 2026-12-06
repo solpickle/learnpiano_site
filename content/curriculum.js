@@ -67,7 +67,7 @@ const plan = [
   ]],
 ];
 
-const publishedLessonIds = new Set(["keyboard-01", "keyboard-02"]);
+const publishedLessonIds = new Set(["keyboard-01", "keyboard-02", "keyboard-03"]);
 
 export const lessons = plan.flatMap(([chapterId, , , outline]) => outline.map(([title, objective], index) => {
   const id = `${chapterId}-${String(index + 1).padStart(2, "0")}`;
@@ -79,7 +79,7 @@ export const lessons = plan.flatMap(([chapterId, , , outline]) => outline.map(([
     title,
     objective,
     status,
-    duration: id === "keyboard-01" ? "5–7 minutes" : "5–15 minutes",
+    duration: id === "keyboard-01" ? "5–7 minutes" : id === "keyboard-03" ? "8–12 minutes" : "5–15 minutes",
   };
 }));
 

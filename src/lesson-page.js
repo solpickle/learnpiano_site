@@ -2,6 +2,9 @@ import { chapters, getLesson, lessons } from "../content/curriculum.js";
 import { lessonContentById } from "../content/lessons/index.js";
 import { createKeyboardDiagram } from "./components/keyboard-diagram.js";
 import { createNoteRecognitionPractice } from "./components/note-recognition.js";
+import { createFingerNumberingDiagram, createPostureDiagram } from "./components/technique-diagrams.js";
+import { createMusicalExercise } from "./components/musical-exercise.js";
+import { createPracticeHomework } from "./components/practice-homework.js";
 import { evaluateSelfCheck, getSelfCheckQuestions } from "./lesson-utils.js";
 import { readProgress, setCoursePosition, setLessonState, toggleBookmark, writeProgress } from "./progress.js";
 
@@ -34,9 +37,11 @@ function renderLesson(content, curriculumLesson) {
   heading.append(makeElement("p", "lesson-objective", `${content.introduction[0]} ${curriculumLesson.objective}`));
   article.replaceChildren(toolbar, heading);
 
-  for (const section of content.sections) article.append(renderSection(section));
+  const recaps = content.sections.filter(({ kind }) => kind === "recap");
+  for (const section of content.sections) if (section.kind !== "recap") article.append(renderSection(section));
   const selfChecks = getSelfCheckQuestions(content);
-  if (selfChecks.length) article.append(renderSelfCheckDetails(selfChecks));
+  if (selfChecks.length) article.append(renderSelfCheckDetails(selfChecks, content.selfCheckTitle));
+  for (const recap of recaps) article.append(renderSection(recap));
   article.append(renderLearningReflection(curriculumLesson.id));
   article.append(renderLessonNavigation(content, curriculumLesson, chapter, curriculumLesson.number));
 
@@ -66,22 +71,27 @@ function renderSection(section) {
     return details;
   }
 
-  const sectionClass = section.kind === "practice" ? "lesson-practice" : section.kind === "recap" ? "lesson-recap" : "lesson-section";
+  const sectionClass = section.kind === "practice" ? "lesson-practice" : section.kind === "recap" ? "lesson-recap" : section.kind === "safety" ? "lesson-section lesson-section-safety" : "lesson-section";
   const sectionElement = makeElement(section.kind === "recap" ? "aside" : "section", sectionClass);
   sectionElement.id = section.id;
   const title = section.number ? `${String(section.number).padStart(2, "0")}. ${section.title}` : section.title;
   sectionElement.append(makeElement("h2", "", title));
   appendParagraphs(sectionElement, section.paragraphs);
   if (section.diagram) sectionElement.append(createKeyboardDiagram(section.diagram));
+  for (const diagram of section.diagrams ?? []) sectionElement.append(createKeyboardDiagram(diagram));
+  if (section.component === "finger-numbering") sectionElement.append(createFingerNumberingDiagram());
+  if (section.component === "posture") sectionElement.append(createPostureDiagram());
+  if (section.component === "musical-exercise") sectionElement.append(createMusicalExercise(section.exercise));
+  if (section.component === "practice-homework") sectionElement.append(createPracticeHomework(section.plan));
   if (section.component === "note-recognition") sectionElement.append(createNoteRecognitionPractice());
   if (section.list) appendList(sectionElement, section.list, section.kind === "practice");
   if (section.closing) sectionElement.append(makeElement("p", "lesson-closing", section.closing));
   return sectionElement;
 }
 
-function renderSelfCheckDetails(questions) {
+function renderSelfCheckDetails(questions, title = "Quick self-check (optional)") {
   const details = makeElement("details", "self-check-details");
-  details.append(makeElement("summary", "", "Quick self-check (optional)"));
+  details.append(makeElement("summary", "", title));
   const content = makeElement("div", "self-check-content");
   content.append(makeElement("p", "", "Choose an answer to see a short explanation. There is no score or time limit."));
   questions.forEach((question) => content.append(renderSelfCheck(question)));

@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { keyboard01 } from "../content/lessons/keyboard-01.js";
 import { keyboard02 } from "../content/lessons/keyboard-02.js";
+import { keyboard03 } from "../content/lessons/keyboard-03.js";
 import { lessonContentById } from "../content/lessons/index.js";
 import { getLesson } from "../content/curriculum.js";
 import { buildKeyboardDiagramModel, getKeyboardLayout } from "../src/components/keyboard-diagram.js";
+import { buildMusicalExerciseModel } from "../src/components/musical-exercise.js";
 import { evaluateSelfCheck, getSelfCheckQuestions } from "../src/lesson-utils.js";
 
 test("first lesson content matches its published curriculum identity", () => {
@@ -33,6 +35,42 @@ test("second lesson teaches the natural-note map, octaves, Middle C and physical
   assert.equal(keyboard02.selfChecks.length, 5);
   assert.match(keyboard02.sections.find(({ id }) => id === "middle-c").paragraphs.join(" "), /40th key from the left/);
   assert.match(keyboard02.sections.find(({ id }) => id === "middle-c").paragraphs.join(" "), /Smaller keyboards/);
+  assert.match(keyboard02.sections.find(({ id }) => id === "pitch-direction").paragraphs.join(" "), /volume control/);
+  assert.doesNotMatch(keyboard02.selfChecks.find(({ id }) => id === "higher-direction").options.map(({ label }) => label).join(" "), /press harder/i);
+});
+
+test("third lesson teaches fingers, relaxed technique, practice and a familiar melody", () => {
+  assert.equal(keyboard03.id, "keyboard-03");
+  assert.equal(lessonContentById[keyboard03.id], keyboard03);
+  assert.equal(getLesson(keyboard03.id).status, "published");
+  assert.equal(keyboard03.selfChecks.length, 5);
+  assert.equal(keyboard03.sections.find(({ component }) => component === "finger-numbering").id, "five-fingers");
+  assert.ok(keyboard03.sections.some(({ component }) => component === "posture"));
+  assert.ok(keyboard03.sections.some(({ component }) => component === "practice-homework"));
+  const blackTwo = keyboard03.sections.find(({ id }) => id === "two-black-keys").diagrams;
+  const blackThree = keyboard03.sections.find(({ id }) => id === "three-black-keys").diagrams;
+  assert.deepEqual(blackTwo.map(({ keyAnnotations }) => keyAnnotations.map(({ finger }) => finger)), [[2, 3], [3, 2]]);
+  assert.deepEqual(blackThree.map(({ keyAnnotations }) => keyAnnotations.map(({ finger }) => finger)), [[2, 3, 4], [4, 3, 2]]);
+  const positions = keyboard03.sections.find(({ id }) => id === "white-key-positions").diagrams;
+  assert.deepEqual(positions.map(({ keyAnnotations }) => keyAnnotations.map(({ finger }) => finger)), [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]]);
+  const melody = keyboard03.sections.find(({ id }) => id === "mary-melody").exercise.versions[0].measures;
+  assert.deepEqual(melody[0].beats.map(({ note, finger }) => [note, finger]), [["E4", "3"], ["D4", "2"], ["C4", "1"], ["D4", "2"]]);
+  assert.deepEqual(melody[1].beats.map(({ note, duration, action }) => [note, duration, action]), [["E4", "1 beat", "new"], ["E4", "1 beat", "repeat"], ["E4", "2 beats · hold", "hold"], ["—", "continue", "sustain"]]);
+  const twoHand = buildMusicalExerciseModel(keyboard03.sections.find(({ id }) => id === "two-hand-movements").exercise)[0];
+  assert.deepEqual(twoHand.alignedPairs.map(({ rh, lh }) => [rh.note, lh.note]), [["C4", "C3"], ["D4", "D3"], ["E4", "E3"]]);
+  assert.throws(() => buildMusicalExerciseModel({ type: "two-hand", variations: [{ beats: [{ rh: { note: "C4" } }] }] }), /aligned RH and LH/);
+  const homework = keyboard03.sections.find(({ component }) => component === "practice-homework").plan;
+  assert.equal(homework.duration, "10–15 minutes");
+  assert.equal(homework.groups.some(({ title }) => title === "Optional challenge"), true);
+  assert.equal(keyboard03.previousLessonId, "keyboard-02");
+  assert.equal(keyboard03.nextLessonId, "keyboard-04");
+});
+
+test("keyboard diagram annotations retain separate black and white key indices", () => {
+  const layout = getKeyboardLayout(1, 3);
+  assert.deepEqual(layout.blackKeys.map(({ index, left, right }) => [index, left, right]), [[0,"C","D"],[1,"D","E"],[2,"F","G"],[3,"G","A"],[4,"A","B"]]);
+  const model = buildKeyboardDiagramModel("finger-placement", 1, { startOctave: 3 });
+  assert.deepEqual(model.whiteKeys.slice(0, 5).map(({ note, absoluteOctave }) => `${note}${absoluteOctave}`), ["C3","D3","E3","F3","G3"]);
 });
 
 test("keyboard diagram model places black keys in correct groups and highlights C", () => {
