@@ -38,3 +38,7 @@ The shared lesson reader uses a compact, centered column with a chapter breadcru
 Keep Home compact and course-centered: a short welcome, a clear learning-journey feature with a simple keyboard illustration, seven vertically stacked chapter rows, and a small Explore music preview. Treat the keyboard illustration as a static orientation cue, not an interactive widget. Planned lessons and references must be labelled clearly.
 
 Use one shared four-destination navigation component. On desktop it sits in the header; on mobile the same navigation adapts to a compact bottom bar with an icon and visible text label for each destination. Do not introduce a separate tablet navigation pattern.
+
+## Step 03 diagram and practice additions
+
+The shared keyboard SVG can show natural-note labels, black-key landmark groups, pitch direction, octave brackets, absolute octave labels, and a C4 highlight. Diagram descriptions and captions state the concept without relying on the pastel blue/sage fills. Octave indices used to lay out repeated keys are relative; scientific pitch labels are absolute and configured with a starting octave. The optional Find the note practice uses touch-sized Reveal answer and Next note controls, with no score, timer, or stored state. Keep the natural-note label size legible at the agreed mobile and desktop widths.

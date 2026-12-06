@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { keyboard02 } from "../content/lessons/keyboard-02.js";
+import { lessonContentById } from "../content/lessons/index.js";
+import { buildKeyboardDiagramModel } from "../src/components/keyboard-diagram.js";
+import { createNaturalNotePicker } from "../src/components/note-recognition.js";
 
 test("all four app destinations are linked from the homepage and share navigation", async () => {
   const paths = ["../index.html", "../learn/index.html", "../explore/index.html", "../my-learning/index.html"];
@@ -39,14 +43,16 @@ test("all four app destinations are linked from the homepage and share navigatio
   assert.match(learnController, /`<span>\$\{lesson\.number\}\. \$\{lesson\.title\}<\/span>`/);
   assert.match(homeController, /journeyCard\.addEventListener\("click"/);
   assert.match(homeController, /setCoursePosition\(currentProgress, guidedLesson\.id\)/);
-  assert.doesNotMatch(lessonController, /setCoursePosition/);
+  assert.match(lessonController, /link\.addEventListener\("click", \(\) => writeProgress\(setCoursePosition/);
+  assert.match(lessonController, /content\.previousLessonId/);
+  assert.match(lessonController, /createNoteRecognitionPractice/);
   assert.match(lessonController, /getSelfCheckQuestions\(content\)/);
   assert.doesNotMatch(lessonController, /keyboard01\.selfChecks/);
 });
 
 test("static relative page and asset paths resolve under a repository subpath", async () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "lessons/keyboard-01/index.html"];
+  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "lessons/keyboard-01/index.html", "lessons/keyboard-02/index.html"];
   for (const page of pages) {
     const source = await readFile(resolve(root, page), "utf8");
     const links = [...source.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);
@@ -57,4 +63,26 @@ test("static relative page and asset paths resolve under a repository subpath", 
       await access(resolve(root, dirname(page), path));
     }
   }
+});
+
+test("Lesson 2 is registered, linked to Lesson 1, and keeps Lesson 3 planned", async () => {
+  assert.equal(lessonContentById["keyboard-02"], keyboard02);
+  assert.equal(keyboard02.previousLessonId, "keyboard-01");
+  assert.equal(keyboard02.nextLessonId, "keyboard-03");
+  assert.equal(keyboard02.selfChecks.length, 5);
+  assert.equal(keyboard02.sections.find(({ component }) => component)?.component, "note-recognition");
+  const page = await readFile(new URL("../lessons/keyboard-02/index.html", import.meta.url), "utf8");
+  assert.match(page, /data-lesson-id="keyboard-02"/);
+  assert.equal(buildKeyboardDiagramModel("landmarks", 1).whiteKeys.length, 8);
+  assert.deepEqual(buildKeyboardDiagramModel("octaves", 2, { startOctave: 3 }).whiteKeys.filter(({ note }) => note === "C").map(({ note, absoluteOctave }) => `${note}${absoluteOctave}`), ["C3", "C4", "C5"]);
+  assert.deepEqual(buildKeyboardDiagramModel("octaves", 2, { startOctave: 3 }).highlightedWhiteIndices, [0, 7, 14]);
+});
+
+test("note practice picker covers every natural note and avoids repeated cycle boundaries", () => {
+  const picker = createNaturalNotePicker(() => 0.25);
+  const firstCycle = Array.from({ length: 7 }, () => picker.next());
+  const secondCycle = Array.from({ length: 7 }, () => picker.next());
+  assert.deepEqual([...firstCycle].sort(), ["A", "B", "C", "D", "E", "F", "G"]);
+  assert.deepEqual([...secondCycle].sort(), ["A", "B", "C", "D", "E", "F", "G"]);
+  assert.notEqual(firstCycle.at(-1), secondCycle[0]);
 });
