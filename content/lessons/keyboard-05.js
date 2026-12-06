@@ -26,7 +26,7 @@ export const keyboard05 = {
       id: "five-line-staff", number: 2, title: "Five lines and four spaces",
       paragraphs: ["A staff has five horizontal lines with four spaces between them. Count the lines and spaces from the bottom upward. Notes can sit on a line or in a space; higher positions represent higher pitches when the same clef is used."],
       component: "staff-diagram",
-      staffDiagrams: [{ title: "The five lines of a musical staff", description: "Five horizontal lines and four spaces. Reading upward from the bottom, the lines and spaces are numbered 1 through 9.", caption: "From the bottom line upward: lines 1, 3, 5, 7 and 9; spaces 2, 4, 6 and 8.", notes: [], showStaffSteps: true }],
+      staffDiagrams: [{ title: "The five lines of a musical staff", description: "Five horizontal lines and four spaces. Reading upward from the bottom, the five lines alternate with the four spaces.", caption: "From the bottom upward: five lines with four spaces between them.", notes: [] }],
     },
     {
       id: "treble-clef", number: 3, title: "The treble clef gives a pitch reference",

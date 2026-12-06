@@ -11,7 +11,7 @@ import { lessonContentById } from "../content/lessons/index.js";
 import { getLesson } from "../content/curriculum.js";
 import { buildKeyboardDiagramModel, getKeyboardLayout } from "../src/components/keyboard-diagram.js";
 import { buildMelodyExerciseFromSong, buildMusicalExerciseModel, getExerciseActionDescription } from "../src/components/musical-exercise.js";
-import { buildStaffDiagramModel, createStaffDiagram } from "../src/components/staff-diagram.js";
+import { buildStaffDiagramModel, createStaffDiagram, createStaffSongScore } from "../src/components/staff-diagram.js";
 import { evaluateSelfCheck, getSelfCheckQuestions } from "../src/lesson-utils.js";
 
 test("first lesson content matches its published curriculum identity", () => {
@@ -106,6 +106,14 @@ test("static treble staff maps C4–G4 and durations to accurate noteheads", () 
   assert.deepEqual(model.notes.map(({ note, y, duration }) => [note, y, duration]), [["C4",116,"quarter"],["D4",108,"quarter"],["E4",100,"quarter"],["F4",92,"quarter"],["G4",84,"quarter"],["G4",84,"half"],["C4",116,"whole"]]);
   assert.equal(model.totalBeats, 11);
   assert.throws(() => buildStaffDiagramModel({ notes: [{ note: "A4" }] }), /support C4 through G4/);
+
+  const timedMeasure = buildStaffDiagramModel({ timeSignature: [4, 4], notes: [{ note: "G4" }], measureEnds: [4] });
+  const clefToSignatureGap = timedMeasure.timeSignatureBounds.left - timedMeasure.clefBounds.right;
+  const signatureToNoteGap = timedMeasure.notes[0].x - 7 - timedMeasure.timeSignatureBounds.right;
+  assert.ok(clefToSignatureGap >= 8, `clef-to-signature gap is ${clefToSignatureGap} SVG units`);
+  assert.ok(signatureToNoteGap >= 24, `signature-to-note gap is ${signatureToNoteGap} SVG units`);
+  assert.equal(timedMeasure.notes[0].y, 84, "G4 remains on the second line from the bottom");
+  assert.equal(timedMeasure.width, 320, "short examples retain a readable natural SVG size");
 });
 
 test("staff SVG instances have unique, valid accessible title and description references", () => {
@@ -121,6 +129,19 @@ test("staff SVG instances have unique, valid accessible title and description re
   for (const svg of elements.filter(({ tagName }) => tagName === "svg")) {
     assert.ok(svg.attributes["aria-labelledby"].split(/\s+/).every((reference) => ids.includes(reference)));
   }
+});
+
+test("Mary score groups one measure per staff and keeps finger labels compact", () => {
+  const documentStub = {
+    createElement: (tagName) => svgStubElement(tagName),
+    createElementNS: (_namespace, tagName) => svgStubElement(tagName),
+  };
+  const score = createStaffSongScore(maryHadALittleLamb, { fingerByNote: { C: 1, D: 2, E: 3, G: 5 } }, documentStub);
+  assert.equal(score.children.length, 8);
+  assert.deepEqual(score.children.map((figure) => figure.children.find(({ tagName }) => tagName === "figcaption").text), Array.from({ length: 8 }, (_, index) => `Measure ${index + 1}`));
+  const fingerLabels = score.children.flatMap(collectStubElements).filter(({ attributes }) => attributes.class === "staff-finger-label");
+  assert.ok(fingerLabels.length > 0);
+  assert.ok(fingerLabels.every(({ text }) => /^[1-5]$/.test(text)), "finger labels show compact aligned digits without overlapping text");
 });
 
 test("finger and posture SVG title and description references are unique and valid", async () => {
