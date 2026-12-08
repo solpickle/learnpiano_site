@@ -50,3 +50,7 @@ Use the existing centered lesson column for hand, posture and keyboard illustrat
 ## Step 05 notation and practice diagrams
 
 Five-finger patterns and melody cells use the existing powder-blue and sage surfaces, concise labels, and compact spacing that can wrap naturally at phone widths. Static staff diagrams use the same charcoal ink and sage noteheads. The reusable staff component is intentionally limited to treble C4–G4, a ledger line for Middle C, quarter/half/whole noteheads, bar lines, and optional note/finger labels. Keep each score measure on its own diagram so notes and labels remain legible on mobile; the score can flow in two columns on wider screens. Pair staff phrases with their familiar keyboard positions; do not add a second visual system or a full notation library for this step.
+
+## Step 06 two-hand exercises
+
+Keep left-hand events sage and right-hand events powder blue, with explicit text labels for each hand. Align the hands in a semantic beat table. A new or repeated note shows its pitch and finger; repeated notes also say “Press again.” A held continuation uses a dash plus “Hold” and accessible text explaining that no new press occurs. A rest is labelled “Rest” distinctly. Use native disclosure controls for optional variations and full song measures so long assignments stay easy to scan on mobile. The combined keyboard diagram uses note/octave labels and finger markers in addition to color. Practice & Homework remains a static optional suggestion; do not add stored checklists or completion tracking.

@@ -4,11 +4,11 @@
 
 LearnPiano is a calm, self-paced website for adults learning piano and the grammar of Western music. It is concept-first, connects ideas to physical piano practice, and makes room for busy lives. The guided course recommends a sequence while keeping published lessons and references open for unrestricted exploration.
 
-## Current implementation — Steps 01–04 deployed; Step 05 in review
+## Current implementation — Steps 01–05 deployed; Step 06 in review
 
-Steps 01–03 provide responsive Home, Learn, Explore, and My Learning pages; seven chapters and 52 lesson outlines; local progress; and three published lessons. The shared lesson reader uses reusable SVG keyboard diagrams, lesson-specific self-checks, optional note-recognition practice, bookmarks and learner-selected states. Published lessons link directly from Home, Learn, and My Learning; planned lesson titles are not links. The existing progress schema and core app architecture remain in use.
+Steps 01–05 provide responsive Home, Learn, Explore, and My Learning pages; seven chapters and 52 lesson outlines; local progress; and five published lessons. The shared lesson reader uses reusable keyboard and technique diagrams, lesson-specific self-checks, optional note-recognition practice, bookmarks, beginner notation, and learner-selected states. Published lessons link directly from Home, Learn, and My Learning; planned lesson titles are not links. The existing progress schema and core app architecture remain in use.
 
-Steps 01–04 are merged and deployed. Step 05 adds `keyboard-04` and `keyboard-05`: five-finger patterns, two shared beginner melody arrangements, and a minimal static treble-staff component for C4–G4. It is on `feat/step-05-five-finger-notation` for review and is not yet deployed. The five published lessons retain the existing progress schema and navigation. No piano simulator, audio engine, general notation engine, metronome, MIDI, backend, or account system is included. See [ROADMAP.md](ROADMAP.md) for current status.
+Steps 01–05 are merged and deployed. Step 05 added `keyboard-04` and `keyboard-05`: five-finger patterns, shared beginner melody arrangements, and a minimal static treble-staff component for C4–G4. Step 06 adds `keyboard-06` with two-hand beat alignment, simple bass accompaniment and Chapter 1 review; it is in review on `feat/step-06-two-hand-exercises` and is not deployed. The six lessons in this branch retain the existing progress schema and navigation. No piano simulator, audio engine, general notation engine, metronome, MIDI, backend, or account system is included. See [ROADMAP.md](ROADMAP.md) for current status.
 
 ## Responsive scope
 
@@ -45,7 +45,7 @@ There is no dependency installation or build step. Browser progress stays on tha
 
 ## GitHub repository and Pages
 
-The repository is [solpickle/learnpiano_site](https://github.com/solpickle/learnpiano_site). GitHub Pages is configured to publish via Actions. Step 04 deployed successfully (run [47697650068](https://github.com/solpickle/learnpiano_site/actions/runs/47697650068)). The live site is [https://solpickle.github.io/learnpiano_site/](https://solpickle.github.io/learnpiano_site/). Step 05 remains an open review change and has not been deployed.
+The repository is [solpickle/learnpiano_site](https://github.com/solpickle/learnpiano_site). GitHub Pages publishes through Actions. Step 05 is deployed on `main` (validation [47701045202](https://github.com/solpickle/learnpiano_site/actions/runs/47701045202), Pages publish [47701045230](https://github.com/solpickle/learnpiano_site/actions/runs/47701045230)). The live site is [https://solpickle.github.io/learnpiano_site/](https://solpickle.github.io/learnpiano_site/). Step 06 is an open review change and has not been deployed.
 
 For repository work, authenticate with GitHub CLI and inspect the repository before pushing:
 

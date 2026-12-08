@@ -11,6 +11,7 @@ export function buildMusicalExerciseModel(exercise) {
       };
     });
   }
+  if (exercise.type === "independent-hands") return buildIndependentHandsModel(exercise);
   if (exercise.type === "melody") {
     return exercise.versions.map((version) => ({
       ...version,
@@ -27,6 +28,60 @@ export function buildMusicalExerciseModel(exercise) {
     return exercise.patterns;
   }
   throw new RangeError(`Unknown musical exercise type: ${exercise.type}`);
+}
+
+function buildIndependentHandsModel(exercise) {
+  const beatsPerMeasure = exercise.beatsPerMeasure ?? 4;
+  if (!Number.isInteger(beatsPerMeasure) || beatsPerMeasure < 1) throw new RangeError("The exercise must use a positive whole number of beats per measure.");
+  if (!exercise.variations?.length) throw new TypeError("Independent-hand exercises require at least one variation.");
+  return exercise.variations.map((variation) => {
+    if (!variation.measures?.length) throw new TypeError("Each independent-hand variation requires measures.");
+    const previousNotes = { right: null, left: null };
+    const measures = variation.measures.map((measure) => {
+      const measureBeats = measure.beatsPerMeasure ?? beatsPerMeasure;
+      if (!Number.isInteger(measureBeats) || measureBeats < 1) throw new RangeError(`Measure ${measure.number} must use a positive whole number of beats.`);
+      const rightHand = expandHandMeasure(measure.rightHand, "right", previousNotes, measureBeats, measure.number);
+      const leftHand = expandHandMeasure(measure.leftHand, "left", previousNotes, measureBeats, measure.number);
+      return {
+        number: measure.number,
+        unitLabel: measure.beatsPerMeasure ? "Pattern" : "Measure",
+        totalBeats: measureBeats,
+        alignedPairs: Array.from({ length: measureBeats }, (_, index) => ({ beat: index + 1, rh: rightHand[index], lh: leftHand[index] })),
+      };
+    });
+    const phrases = variation.phrases?.map((phrase) => ({
+      ...phrase,
+      measures: measures.filter(({ number }) => phrase.measureNumbers.includes(number)),
+    })) ?? [{ title: variation.label, measures }];
+    return { ...variation, phrases, measures };
+  });
+}
+
+function expandHandMeasure(events, hand, previousNotes, beatsPerMeasure, measureNumber) {
+  if (!Array.isArray(events) || !events.length) throw new TypeError(`Measure ${measureNumber} requires ${hand}-hand events.`);
+  const cells = [];
+  let durationTotal = 0;
+  for (const event of events) {
+    const beats = event.beats ?? 1;
+    if (!Number.isInteger(beats) || beats < 1) throw new RangeError(`Measure ${measureNumber} events must have a positive whole-number duration.`);
+    durationTotal += beats;
+    if (event.rest) {
+      for (let beat = 0; beat < beats; beat += 1) cells.push({ note: "Rest", action: "rest", onset: false, beats: 1 });
+      previousNotes[hand] = null;
+      continue;
+    }
+    if (typeof event.note !== "string" || !event.note) throw new TypeError(`Measure ${measureNumber} ${hand}-hand events require a pitch or an explicit rest.`);
+    const repeated = previousNotes[hand] === event.note;
+    cells.push({ ...event, action: repeated ? "repeat" : "new", onset: true, repeated, durationBeats: beats });
+    previousNotes[hand] = event.note;
+    for (let beat = 1; beat < beats; beat += 1) {
+      cells.push({ note: "—", action: "sustain", onset: false, continues: event.note });
+    }
+  }
+  if (durationTotal !== beatsPerMeasure) {
+    throw new RangeError(`Measure ${measureNumber} ${hand} hand lasts ${durationTotal} beats; expected ${beatsPerMeasure}.`);
+  }
+  return cells;
 }
 
 function modelMeasure(measure) {
@@ -82,17 +137,99 @@ export function createMusicalExercise(exercise, doc = globalThis.document) {
   for (const version of buildMusicalExerciseModel(exercise)) {
     const group = doc.createElement("section");
     group.className = "musical-exercise-version";
-    if (exercise.type !== "patterns") {
-      const heading = doc.createElement("h3");
-      heading.textContent = version.label;
-      group.append(heading);
+    if (exercise.type === "independent-hands" && version.optional) {
+      const details = doc.createElement("details");
+      details.className = "independent-hands-optional";
+      details.append(createCell(doc, "summary", version.label));
+      renderIndependentHands(version, details, doc);
+      group.append(details);
+    } else {
+      if (exercise.type !== "patterns") {
+        const heading = doc.createElement("h3");
+        heading.textContent = version.label;
+        group.append(heading);
+      }
+      if (exercise.type === "two-hand") renderTwoHand(version, group, doc);
+      else if (exercise.type === "independent-hands") renderIndependentHands(version, group, doc);
+      else if (exercise.type === "patterns") renderPatterns(version, group, doc);
+      else renderMelody(version, group, doc);
     }
-    if (exercise.type === "two-hand") renderTwoHand(version, group, doc);
-    else if (exercise.type === "patterns") renderPatterns(version, group, doc);
-    else renderMelody(version, group, doc);
     figure.append(group);
   }
   return figure;
+}
+
+function renderIndependentHands(variation, parent, doc) {
+  const previewCount = variation.previewMeasures ?? null;
+  const measuresToShow = previewCount ? variation.measures.slice(0, previewCount) : variation.measures;
+  const measuresToReveal = previewCount ? variation.measures.slice(previewCount) : [];
+  const renderPhrases = (measures, target = parent) => {
+    for (const phrase of variation.phrases) {
+      const selected = phrase.measures.filter(({ number }) => measures.some((measure) => measure.number === number));
+      if (!selected.length) continue;
+      const block = doc.createElement("section");
+      block.className = "exercise-phrase independent-hands-phrase";
+      if (variation.phrases.length > 1) block.append(createCell(doc, "h4", phrase.title));
+      for (const measure of selected) {
+        const measureBlock = doc.createElement("section");
+        measureBlock.className = "exercise-measure independent-hands-measure";
+        measureBlock.append(createCell(doc, "h5", `${measure.unitLabel} ${measure.number}`));
+        const table = doc.createElement("table");
+        table.className = "exercise-table independent-hands-table";
+        table.setAttribute("aria-label", `${measure.unitLabel} ${measure.number}, ${measure.totalBeats} beats, right and left hand`);
+        const head = doc.createElement("thead");
+        const headingRow = doc.createElement("tr");
+        headingRow.append(createCell(doc, "th", "Hand", "col"));
+        measure.alignedPairs.forEach(({ beat }) => headingRow.append(createCell(doc, "th", `Beat ${beat}`, "col")));
+        head.append(headingRow);
+        table.append(head);
+        const body = doc.createElement("tbody");
+        for (const [hand, key, handClass] of [["Right hand", "rh", "is-right-hand"], ["Left hand", "lh", "is-left-hand"]]) {
+          const row = doc.createElement("tr");
+          row.append(createCell(doc, "th", hand, "row"));
+          measure.alignedPairs.forEach((pair) => row.append(createIndependentHandCell(pair[key], handClass, doc)));
+          body.append(row);
+        }
+        table.append(body);
+        measureBlock.append(table);
+        block.append(measureBlock);
+      }
+      target.append(block);
+    }
+  };
+  renderPhrases(measuresToShow);
+  if (measuresToReveal.length) {
+    const details = doc.createElement("details");
+    details.className = "independent-hands-full-score";
+    details.append(createCell(doc, "summary", `Show remaining measures ${measuresToReveal[0].number}–${measuresToReveal.at(-1).number}`));
+    const revealed = doc.createElement("div");
+    revealed.className = "independent-hands-revealed";
+    renderPhrases(measuresToReveal, revealed);
+    details.append(revealed);
+    parent.append(details);
+  }
+}
+
+function createIndependentHandCell(event, handClass, doc) {
+  const cell = doc.createElement("td");
+  const continuation = event.action === "sustain";
+  const rest = event.action === "rest";
+  cell.className = `independent-hand-cell ${handClass} ${continuation ? "is-continuation" : rest ? "is-rest" : `is-onset${event.action === "repeat" ? " is-repeat" : ""}`}`;
+  if (continuation) {
+    cell.setAttribute("aria-label", `Beat continuation, hold ${event.continues}; no new press`);
+    cell.append(createCell(doc, "span", "—", ""), createCell(doc, "span", "Hold", ""));
+    return cell;
+  }
+  if (rest) {
+    cell.setAttribute("aria-label", "Rest, no key press");
+    cell.append(createCell(doc, "span", "Rest", ""));
+    return cell;
+  }
+  cell.setAttribute("aria-label", `${event.note}, finger ${event.finger}${event.action === "repeat" ? ", press again" : ""}`);
+  cell.append(createCell(doc, "span", event.note, ""));
+  if (event.finger !== undefined) cell.append(createCell(doc, "span", `Finger ${event.finger}`, ""));
+  if (event.action === "repeat") cell.append(createCell(doc, "span", "Press again", ""));
+  return cell;
 }
 
 function renderPatterns(pattern, parent, doc) {

@@ -69,6 +69,7 @@ function renderSection(section) {
     details.append(makeElement("summary", "", section.summary));
     const body = makeElement("div", "lesson-optional-content");
     appendParagraphs(body, section.paragraphs);
+    if (section.component === "musical-exercise") body.append(createMusicalExercise(section.exercise));
     details.append(body);
     return details;
   }
@@ -95,6 +96,18 @@ function renderSection(section) {
   if (section.component === "practice-homework") sectionElement.append(createPracticeHomework(section.plan));
   if (section.component === "note-recognition") sectionElement.append(createNoteRecognitionPractice());
   if (section.list) appendList(sectionElement, section.list, section.kind === "practice");
+  if (section.links?.length) {
+    const linkList = makeElement("ul", "chapter-review-links");
+    for (const link of section.links) {
+      const item = makeElement("li");
+      item.append(makeLink(`../../lessons/${link.id}/`, link.title, "chapter-review-link"));
+      linkList.append(item);
+    }
+    const nav = makeElement("nav", "chapter-review-nav");
+    nav.setAttribute("aria-label", "Revisit Chapter 1 lessons");
+    nav.append(linkList);
+    sectionElement.append(nav);
+  }
   if (section.closing) sectionElement.append(makeElement("p", "lesson-closing", section.closing));
   return sectionElement;
 }
