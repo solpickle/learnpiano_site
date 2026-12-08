@@ -55,7 +55,7 @@ test("all four app destinations are linked from the homepage and share navigatio
 
 test("static relative page and asset paths resolve under a repository subpath", async () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "lessons/keyboard-01/index.html", "lessons/keyboard-02/index.html", "lessons/keyboard-03/index.html", "lessons/keyboard-04/index.html", "lessons/keyboard-05/index.html"];
+  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "lessons/keyboard-01/index.html", "lessons/keyboard-02/index.html", "lessons/keyboard-03/index.html", "lessons/keyboard-04/index.html", "lessons/keyboard-05/index.html", "lessons/keyboard-06/index.html"];
   for (const page of pages) {
     const source = await readFile(resolve(root, page), "utf8");
     const links = [...source.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);
@@ -81,7 +81,7 @@ test("Lesson 2 is registered, linked to Lesson 1, and points to the next curricu
   assert.deepEqual(buildKeyboardDiagramModel("octaves", 2, { startOctave: 3 }).highlightedWhiteIndices, [0, 7, 14]);
 });
 
-test("Lessons 3 through 5 are directly navigable and leave Lesson 6 planned", async () => {
+test("Lessons 3 through 5 link forward into the published Lesson 6", async () => {
   assert.equal(lessonContentById["keyboard-03"], keyboard03);
   assert.equal(keyboard03.previousLessonId, "keyboard-02");
   assert.equal(keyboard03.nextLessonId, "keyboard-04");
@@ -102,6 +102,20 @@ test("Lessons 3 through 5 are directly navigable and leave Lesson 6 planned", as
     const nextPage = await readFile(new URL(`../lessons/${id}/index.html`, import.meta.url), "utf8");
     assert.match(nextPage, new RegExp(`data-lesson-id="${id}"`));
   }
+});
+
+test("Lesson 6 is published and offers local Chapter 1 review links", async () => {
+  const { keyboard06 } = await import("../content/lessons/keyboard-06.js");
+  assert.equal(lessonContentById["keyboard-06"], keyboard06);
+  assert.equal(keyboard06.previousLessonId, "keyboard-05");
+  assert.equal(keyboard06.nextLessonId, "notes-01");
+  assert.equal(keyboard06.selfChecks.length, 6);
+  assert.equal(keyboard06.sections.find(({ kind }) => kind === "recap").links.length, 6);
+  const page = await readFile(new URL("../lessons/keyboard-06/index.html", import.meta.url), "utf8");
+  assert.match(page, /data-lesson-id="keyboard-06"/);
+  assert.match(page, /\.\.\/\.\.\/src\/lesson-page\.js/);
+  const previousPage = await readFile(new URL("../lessons/keyboard-05/index.html", import.meta.url), "utf8");
+  assert.match(previousPage, /data-lesson-id="keyboard-05"/);
 });
 
 test("note practice picker covers every natural note and avoids repeated cycle boundaries", () => {

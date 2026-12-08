@@ -36,10 +36,13 @@ export function createKeyboardDiagram(config, doc = globalThis.document) {
   svg.setAttribute("aria-labelledby", `${diagramId}-title ${diagramId}-description`); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   svg.append(svgElement(doc, "title", { id: `${diagramId}-title` }, title), svgElement(doc, "desc", { id: `${diagramId}-description` }, description));
   model.whiteKeys.forEach((key) => {
-    const highlighted = model.highlightedWhiteIndices.includes(key.index);
+    const specificHighlight = config.keyHighlights?.find(({ index }) => index === key.index);
+    const highlighted = Boolean(specificHighlight) || model.highlightedWhiteIndices.includes(key.index);
     let fillClass = highlighted ? "is-highlighted" : "";
     if (highlighted && config.highlightTone === "blue") fillClass = "is-blue";
     if (highlighted && config.highlightTone === "green") fillClass = "is-green";
+    if (specificHighlight?.tone === "blue") fillClass = "is-blue";
+    if (specificHighlight?.tone === "green") fillClass = "is-green";
     if (variant === "landmarks") fillClass = key.index % 7 < 3 ? "is-blue" : "is-green";
     if (variant === "octaves" && key.note === "C") fillClass = key.index === 7 ? "is-highlighted" : "is-blue";
     svg.append(svgElement(doc, "rect", { class: `keyboard-white-key ${fillClass}`, x: key.index * keyWidth, y: variant === "octaves" ? 38 : 38, width: keyWidth, height: 122, rx: 1 }));

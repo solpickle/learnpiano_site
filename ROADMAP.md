@@ -1,13 +1,13 @@
 # LearnPiano roadmap
 
-Steps 01–04 are complete and deployed. Step 05 is implemented on a review branch. Read [AGENTS.md](AGENTS.md) before working; do not begin Step 06 without explicit user approval.
+Steps 01–05 are complete and deployed. Step 06 is the current approved implementation and review scope. Read [AGENTS.md](AGENTS.md) before working; do not begin Step 07.
 
 1. **Step 01 — Project foundation and homepage**: standalone project, destinations, 52 lesson outlines, progress data shape, docs, tests, Pages workflow. *(Complete; live.)*
 2. **Step 02 — Reusable lesson structure and first lesson**: shared reader and first keyboard lesson, `keyboard-01`. *(Complete; merged and live.)*
 3. **Step 03 — Keyboard orientation and note names** *(Complete; merged and live.)*
 4. **Step 04 — Fingering and physical piano technique** *(Merged and deployed.)*
-5. **Step 05 — Five-finger exercises and basic notation** *(Implemented on `feat/step-05-five-finger-notation`; open PR for review, not deployed.)*
-6. **Step 06 — First two-hand exercises and Chapter 1 completion**
+5. **Step 05 — Five-finger exercises and basic notation** *(Merged and deployed.)*
+6. **Step 06 — First two-hand exercises and Chapter 1 completion** *(Implemented on `feat/step-06-two-hand-exercises`; open PR for review, not deployed.)*
 7. **Step 07 — Semitones, whole tones and intervals**
 8. **Step 08 — Major and minor scales**
 9. **Step 09 — Rhythm and notation foundations**
@@ -22,7 +22,7 @@ These are planning milestones and may be split into smaller PRs. Future work rem
 
 ## Step 01 status
 
-The foundation and first three lessons are on `main`; Step 04 (keyboard-03) is merged and deployed. Step 05 adds keyboard-04 and keyboard-05, bringing this branch to five published lessons and leaving 47 manifest entries planned. Pages is live at [https://solpickle.github.io/learnpiano_site/](https://solpickle.github.io/learnpiano_site/). Step 04’s successful deployment is [Actions run 47697650068](https://github.com/solpickle/learnpiano_site/actions/runs/47697650068).
+The foundation and first five lessons are merged and deployed on `main`. Step 06 adds `keyboard-06`, bringing the review branch to six published lessons and leaving 46 manifest entries planned. Pages is live at [https://solpickle.github.io/learnpiano_site/](https://solpickle.github.io/learnpiano_site/). The successful Step 05 deploy is [Actions run 47701045230](https://github.com/solpickle/learnpiano_site/actions/runs/47701045230).
 
 ## Step 02 status
 
@@ -40,4 +40,8 @@ keyboard-03 adds finger numbering, comfortable posture, relaxed technique, black
 
 ## Step 05 status
 
-This branch adds keyboard-04 (five-finger patterns and two beginner songs) and keyboard-05 (first C4–G4 treble staff reading), with shared song data and static diagrams. The PR will be opened for review after the branch is pushed; this branch is not merged or deployed. Step 06 remains planned and requires approval.
+Step 05 added keyboard-04 (five-finger patterns and two beginner songs) and keyboard-05 (first C4–G4 treble staff reading), with shared song data and static diagrams. It is merged and deployed.
+
+## Step 06 status
+
+This review branch adds `keyboard-06` (two-hand positions, parallel and contrary motion, clear onset/hold/rest semantics, simple bass patterns, aligned versions of the existing Mary Had a Little Lamb and Hot Cross Buns material, a voluntary practice plan, and Chapter 1 readiness review links). It preserves the shared song data and progress schema, does not auto-complete lessons, and leaves Chapter 2 lessons planned. PR review is pending; this branch is not merged or deployed.

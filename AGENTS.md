@@ -1,6 +1,6 @@
 # LearnPiano project guide
 
-Future agents must read this file and `ROADMAP.md` before making changes. Implement only the currently approved step. Steps 01–04 are complete and deployed. Step 05 adds `keyboard-04` and `keyboard-05`, five-finger patterns and a limited static treble-staff component. Stop before beginning Step 06 without explicit user approval.
+Future agents must read this file and `ROADMAP.md` before making changes. Implement only the currently approved step. Steps 01–05 are complete and deployed. Step 06 adds `keyboard-06`, the first two-hand exercise, and a Chapter 1 readiness review. Step 06 is the current approved scope; stop before Step 07.
 
 ## Permanent product principles
 
@@ -33,6 +33,7 @@ This is a lightweight educational website, not a DAW, piano simulator, or music-
 - Include right-hand-only, left-hand-only and two-hand exercises, and develop hand independence progressively. Introduce bass notes, sustained chords, changing chords and broken-chord accompaniment as the curriculum advances.
 - Give accurate note names, octave numbers, finger numbers and rhythms where useful. Introduce staff notation progressively alongside letter names.
 - Teach sectional practice: practise manageable passages separately, then combine them. Offer optional challenges and musical variations.
+- In two-hand material, align each hand to a shared beat grid. Distinguish new onsets, repeated presses, held continuations, and rests in both text and accessible markup; a hold is not a rest or a new press.
 - Suggest reasonable practice durations without deadlines or speed targets. Encourage relaxed movement; discourage forceful, painful or forced practice.
 - Where relevant, provide alternatives for keyboards without touch sensitivity or weighted keys. Prioritise physical-instrument practice and keep practice material easy to revisit.
 - Do not implement virtual instruments, simulators or unnecessary musical software. Help learners understand music, play familiar pieces, accompany melodies and eventually create arrangements independently.
@@ -67,9 +68,9 @@ This is a lightweight educational website, not a DAW, piano simulator, or music-
 
 ## Scope boundaries
 
-Step 01 provides the standalone foundation, homepage, four destinations, seven-chapter/52-lesson manifest, Explore introduction, My Learning state, versioned progress utility, documentation, tests, and Pages workflow. Step 02 adds the first lesson and shared reader. Step 03 adds the second lesson, reusable SVG diagram extensions and optional natural-note practice. Step 04 adds the third lesson, finger annotations, simple musical-exercise presentation, posture illustration and static practice plan. Step 05 adds two lessons on five-finger patterns and first staff reading, plus static beginner arrangements for Mary Had a Little Lamb and Hot Cross Buns. Keep letter-note, staff, fingering and accompaniment representations aligned from shared song data wherever practical. Do not implement later curriculum lessons or speculative music systems without approval.
+Step 01 provides the standalone foundation, homepage, four destinations, seven-chapter/52-lesson manifest, Explore introduction, My Learning state, versioned progress utility, documentation, tests, and Pages workflow. Step 02 adds the first lesson and shared reader. Step 03 adds the second lesson, reusable SVG diagram extensions and optional natural-note practice. Step 04 adds the third lesson, finger annotations, simple musical-exercise presentation, posture illustration and static practice plan. Step 05 adds two lessons on five-finger patterns and first staff reading, plus static beginner arrangements for Mary Had a Little Lamb and Hot Cross Buns. Step 06 adds `keyboard-06`: aligned independent-hand events, parallel/contrary patterns, sustained and changing bass, accompaniment variations for the existing two melodies, optional physical practice and Chapter 1 readiness links. Preserve the existing progress schema; do not auto-mark the lesson complete. Keep letter-note, staff, fingering and accompaniment representations aligned from shared song data wherever practical. Do not implement later curriculum lessons or speculative music systems without approval.
 
-Out of scope through Step 05: lessons beyond `keyboard-05`, complete scale fingering or thumb-under technique, notation outside the current C4–G4 treble-staff scope, notation libraries/engines, large song collections, Practice Library, interactive piano simulator, Web Audio or sampled piano, complex animation, MIDI, microphone input, metronome, performance scoring, persistent homework tracking, chord/scale engine, authentication, backend/cloud database, AI tutor, gamification, offline PWA, and unnecessary libraries.
+Out of scope through Step 06: lessons beyond `keyboard-06`, complete scale fingering or thumb-under technique, new notation beyond the current C4–G4 treble-staff scope, notation libraries/engines, large song collections, Practice Library, interactive piano simulator, Web Audio or sampled piano, complex animation, MIDI, microphone input, metronome, performance scoring, persistent homework tracking, chord/scale engine, authentication, backend/cloud database, AI tutor, gamification, offline PWA, and unnecessary libraries.
 
 ## Workflow
 

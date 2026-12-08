@@ -1,6 +1,6 @@
 # Curriculum
 
-The course is flexible, self-paced, and concept-first. Learners receive a recommended order but may browse any chapter or published lesson; assessments never lock content. The manifest in `content/curriculum.js` is the source of truth for stable identifiers, ordering, objectives, and availability. `keyboard-01` through `keyboard-03` are live. `keyboard-04` and `keyboard-05` are implemented on the Step 05 review branch and are not yet deployed; the other 47 entries remain metadata outlines and planned.
+The course is flexible, self-paced, and concept-first. Learners receive a recommended order but may browse any chapter or published lesson; assessments never lock content. The manifest in `content/curriculum.js` is the source of truth for stable identifiers, ordering, objectives, and availability. Five lessons (`keyboard-01` through `keyboard-05`) are deployed on `main`. Step 06 adds `keyboard-06` on the review branch; 46 other entries remain metadata outlines and planned.
 
 Notation and two-hand coordination begin early in Chapter 1 and return in later chapters. Optional Indian-music comparisons may be useful for some learners, but are never assumed. Sa is a movable tonic while C is a fixed Western note name; they are not equivalent in every context.
 
@@ -13,10 +13,9 @@ Notation and two-hand coordination begin early in Chapter 1 and return in later 
 1. **The Repeating Pattern of Piano Keys** — published. A short orientation to the repeating black-key groups, finding C, and exploring the physical keyboard.
 2. **Note names, octaves and Middle C** — published. Recognise all seven natural notes from black-key landmarks; understand pitch direction and octaves; locate Middle C (C4 in scientific pitch notation); explore optional note-recognition practice.
 3. **Finger numbering, posture and relaxed hands** — Live. Learn the common 1–5 finger convention; find comfortable posture; practise with black keys, temporary five-finger positions, simple two-hand patterns and a short familiar melody.
-4. **Five-finger patterns and basic notation** — Step 05 review branch. Explore aligned patterns and beginner melodies, then connect C4–G4 piano keys with a five-line treble staff.
-4. Your first five-finger pattern
-5. Your first notes on the musical staff
-6. Your first two-hand exercise
+4. **Your first five-finger pattern** — published. Explore comfortable five-finger positions, ascending and descending movement, and a first melody.
+5. **Your first notes on the musical staff** — published. Connect C4–G4 piano keys with a five-line treble staff and familiar letter names.
+6. **Your first two-hand exercise** — Step 06 review branch. Align independent hand parts on a shared beat grid; explore parallel and contrary motion, held notes, bass patterns, and familiar melodies with simple accompaniment.
 
 ### 2. The Language of Notes
 
@@ -94,7 +93,7 @@ Notation and two-hand coordination begin early in Chapter 1 and return in later 
 6. Creating your own arrangements
 7. Bringing everything together
 
-**Total: 7 chapters, 52 lesson outlines (5 implemented, 47 planned; three of the five are deployed).** This is a flexible structure, not a fixed-duration syllabus.
+**Total: 7 chapters, 52 lesson outlines (6 implemented, 46 planned on the Step 06 review branch; five are deployed on `main`).** This is a flexible structure, not a fixed-duration syllabus.
 
 ## Explore references
 
