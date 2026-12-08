@@ -127,6 +127,37 @@ export function buildMelodyExerciseFromSong(song, { hands = ["right"], octaveByH
   };
 }
 
+export function buildOctaveExerciseFromSong(song, {
+  rightOctave = 4,
+  leftOctave = 3,
+  fingerByHand = {
+    right: { C: 1, D: 2, E: 3, F: 4, G: 5 },
+    left: { C: 5, D: 4, E: 3, F: 2, G: 1 },
+  },
+  description = `${song.title} · both hands one octave apart`,
+} = {}) {
+  return {
+    type: "independent-hands",
+    description,
+    beatsPerMeasure: song.timeSignature[0],
+    variations: [{
+      label: "Both hands · one octave apart",
+      phrases: song.phrases,
+      measures: song.measures.map((measure) => ({
+        number: measure.number,
+        rightHand: measure.events.map((sourceEvent) => {
+          const event = typeof sourceEvent === "string" ? { note: sourceEvent, beats: 1 } : sourceEvent;
+          return { note: `${event.note}${rightOctave}`, finger: fingerByHand.right[event.note], beats: event.beats };
+        }),
+        leftHand: measure.events.map((sourceEvent) => {
+          const event = typeof sourceEvent === "string" ? { note: sourceEvent, beats: 1 } : sourceEvent;
+          return { note: `${event.note}${leftOctave}`, finger: fingerByHand.left[event.note], beats: event.beats };
+        }),
+      })),
+    }],
+  };
+}
+
 export function createMusicalExercise(exercise, doc = globalThis.document) {
   const figure = doc.createElement("figure");
   figure.className = `musical-exercise is-${exercise.type}`;

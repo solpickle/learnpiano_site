@@ -1,6 +1,6 @@
 import { getPracticeEntry, practiceCategories, practiceEntries, getSongAccompaniment, getSongForPractice } from "../content/practice.js";
 import { lessonContentById } from "../content/lessons/index.js";
-import { buildMelodyExerciseFromSong, createMusicalExercise } from "./components/musical-exercise.js";
+import { buildMelodyExerciseFromSong, buildOctaveExerciseFromSong, createMusicalExercise } from "./components/musical-exercise.js";
 import { createStaffDiagram } from "./components/staff-diagram.js";
 import { createKeyboardDiagram } from "./components/keyboard-diagram.js";
 
@@ -150,7 +150,11 @@ function renderSong(root, entry) {
       if (accompaniment) target.append(createMusicalExercise(accompaniment));
       return;
     }
-    const hands = select.value === "octaves" ? ["right", "left"] : [select.value];
+    if (select.value === "octaves") {
+      target.append(createMusicalExercise(buildOctaveExerciseFromSong(song, { description: `${song.title} · both hands one octave apart` })));
+      return;
+    }
+    const hands = [select.value];
     const exercise = buildMelodyExerciseFromSong(song, {
       hands,
       octaveByHand: { right: 4, left: 3 },

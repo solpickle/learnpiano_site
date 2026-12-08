@@ -5,6 +5,7 @@ import { chapters, lessons } from "../content/curriculum.js";
 import { getPracticeEntry, practiceCategories, practiceEntries, getSongAccompaniment, getSongForPractice } from "../content/practice.js";
 import { songs } from "../content/music.js";
 import { buildStaffDiagramModel } from "../src/components/staff-diagram.js";
+import { buildMelodyExerciseFromSong, buildMusicalExerciseModel, buildOctaveExerciseFromSong } from "../src/components/musical-exercise.js";
 
 test("Practice Studio has 24 unique entries across seven populated categories", () => {
   assert.equal(practiceEntries.length, 24);
@@ -44,6 +45,76 @@ test("songbook references canonical beginner songs and validates measure duratio
   assert.match(getSongForPractice(songEntries[2]).version, /C major, 4\/4/);
   assert.match(getSongAccompaniment("mary-had-a-little-lamb").variations[0].label, /sustained bass/i);
   assert.equal(getSongAccompaniment("mary-had-a-little-lamb").variations.length, 1);
+  assert.equal(getSongAccompaniment("ode-to-joy"), undefined);
+});
+
+test("Songbook octave mode creates aligned RH and LH parts for all canonical songs", async () => {
+  const entries = practiceEntries.filter(({ category }) => category === "songbook");
+  const renderSource = await readFile(new URL("../src/practice.js", import.meta.url), "utf8");
+  assert.match(renderSource, /buildOctaveExerciseFromSong\(song/);
+  assert.match(renderSource, /if \(select\.value === "octaves"\)/);
+  assert.match(renderSource, /buildMelodyExerciseFromSong\(song/);
+
+  for (const entry of entries) {
+    const song = getSongForPractice(entry);
+    const exercise = buildOctaveExerciseFromSong(song);
+    assert.equal(exercise.type, "independent-hands");
+    assert.equal(exercise.variations.length, 1, `${song.id} is one simultaneous two-hand arrangement`);
+    const [model] = buildMusicalExerciseModel(exercise);
+    assert.equal(model.measures.length, song.measures.length);
+    let previousRh = null;
+    let previousLh = null;
+    for (const [index, measure] of song.measures.entries()) {
+      const aligned = model.measures[index];
+      assert.equal(aligned.totalBeats, 4, `${song.id} measure ${measure.number} duration`);
+      assert.equal(aligned.alignedPairs.length, 4, `${song.id} measure ${measure.number} beat columns`);
+      const sourceEvents = measure.events.map((event) => typeof event === "string" ? { note: event, beats: 1 } : event);
+      let beat = 0;
+      for (const event of sourceEvents) {
+        const rh = aligned.alignedPairs[beat].rh;
+        const lh = aligned.alignedPairs[beat].lh;
+        assert.equal(rh.note, `${event.note}4`);
+        assert.equal(lh.note, `${event.note}3`);
+        assert.equal(rh.finger, { C: 1, D: 2, E: 3, F: 4, G: 5 }[event.note]);
+        assert.equal(lh.finger, { C: 5, D: 4, E: 3, F: 2, G: 1 }[event.note]);
+        assert.equal(rh.onset, true);
+        assert.equal(lh.onset, true);
+        assert.equal(rh.action, previousRh === rh.note ? "repeat" : "new");
+        assert.equal(lh.action, previousLh === lh.note ? "repeat" : "new");
+        assert.equal(rh.durationBeats, event.beats);
+        assert.equal(lh.durationBeats, event.beats);
+        for (let heldBeat = 1; heldBeat < event.beats; heldBeat += 1) {
+          assert.equal(aligned.alignedPairs[beat + heldBeat].rh.action, "sustain");
+          assert.equal(aligned.alignedPairs[beat + heldBeat].lh.action, "sustain");
+          assert.equal(aligned.alignedPairs[beat + heldBeat].rh.onset, false);
+          assert.equal(aligned.alignedPairs[beat + heldBeat].lh.onset, false);
+        }
+        previousRh = rh.note;
+        previousLh = lh.note;
+        beat += event.beats;
+      }
+      for (let column = 0; column < 4; column += 1) {
+        const { rh, lh } = aligned.alignedPairs[column];
+        assert.equal(rh.action, lh.action, `${song.id} measure ${measure.number} beat ${column + 1} action aligns`);
+        if (rh.action === "sustain") assert.equal(lh.continues, `${rh.continues.slice(0, -1)}3`);
+      }
+    }
+  }
+});
+
+test("Songbook keeps single-hand melody views and available bass modes", () => {
+  const songEntries = practiceEntries.filter(({ category }) => category === "songbook");
+  const right = buildMelodyExerciseFromSong(getSongForPractice(songEntries[0]), { hands: ["right"], octaveByHand: { right: 4 }, fingerByNote: { right: { C: 1, D: 2, E: 3, F: 4, G: 5 } } });
+  const left = buildMelodyExerciseFromSong(getSongForPractice(songEntries[0]), { hands: ["left"], octaveByHand: { left: 3 }, fingerByNote: { left: { C: 5, D: 4, E: 3, F: 2, G: 1 } } });
+  assert.equal(right.versions.length, 1);
+  assert.equal(right.versions[0].label, "Right hand");
+  assert.equal(left.versions.length, 1);
+  assert.equal(left.versions[0].label, "Left hand · one octave lower");
+  for (const songId of ["mary-had-a-little-lamb", "hot-cross-buns"]) {
+    const accompaniment = getSongAccompaniment(songId);
+    assert.ok(accompaniment);
+    assert.ok(buildMusicalExerciseModel(accompaniment).length, `${songId} bass accompaniment remains renderable`);
+  }
   assert.equal(getSongAccompaniment("ode-to-joy"), undefined);
 });
 
