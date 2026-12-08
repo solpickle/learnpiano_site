@@ -70,21 +70,24 @@ function drawScale(doc, svg, scale, x, y, intervals = true, label = "") {
     svg.append(el(doc, "text", { class: `theory-note-label ${index === 0 || index === scale.length - 1 ? "is-tonic" : ""}`, x: center, y: y + 25, "text-anchor": "middle" }, scale[index].pitch));
     svg.append(el(doc, "text", { class: "theory-degree-label", x: center, y: y + 60, "text-anchor": "middle" }, String(scale[index].degree)));
   }
-  if (!label && intervals) svg.append(el(doc, "text", { class: "theory-row-label", x: 180, y: y + 87, "text-anchor": "middle" }, "Scale degrees"));
+  if (!label && intervals) svg.append(el(doc, "text", { class: "theory-row-label", x: 180, y: y + 78, "text-anchor": "middle" }, "Scale degrees"));
 }
 
 function drawScaleKeyboard(doc, svg, scale) {
   const x = 34, y = 148, keyWidth = 37, keyHeight = 38;
   const pitchClasses = new Set(scale.slice(0, 7).map(({ pitchClass }) => pitchClass));
+  const tonicPitchClass = scale[0].pitchClass;
+  const tonic = scale[0].pitch;
+  svg.append(el(doc, "text", { class: "theory-keyboard-reference-label", x, y: 143 }, `C–C keyboard reference · tonic ${tonic}`));
   const whiteClasses = [0, 2, 4, 5, 7, 9, 11, 0];
   const whiteNames = ["C", "D", "E", "F", "G", "A", "B", "C"];
   whiteClasses.forEach((pitch, index) => svg.append(el(doc, "rect", {
-    class: `theory-key ${pitchClasses.has(pitch) ? "is-in-scale" : ""} ${index === 0 || index === 7 ? "is-tonic" : ""}`,
+    class: `theory-key ${pitchClasses.has(pitch) ? "is-in-scale" : ""} ${pitch === tonicPitchClass ? "is-tonic" : ""}`,
     x: x + index * keyWidth, y, width: keyWidth, height: keyHeight, rx: 2,
   }), el(doc, "text", { class: "theory-key-label", x: x + index * keyWidth + keyWidth / 2, y: y + 31, "text-anchor": "middle" }, whiteNames[index])));
   const blackKeys = [{ after: 0, pitch: 1 }, { after: 1, pitch: 3 }, { after: 3, pitch: 6 }, { after: 4, pitch: 8 }, { after: 5, pitch: 10 }];
   blackKeys.forEach(({ after, pitch }) => svg.append(el(doc, "rect", {
-    class: `theory-black-key ${pitchClasses.has(pitch) ? "is-in-scale" : ""}`,
+    class: `theory-black-key ${pitchClasses.has(pitch) ? "is-in-scale" : ""} ${pitch === tonicPitchClass ? "is-tonic" : ""}`,
     x: x + (after + 1) * keyWidth - 8, y, width: 16, height: 25, rx: 2,
   })));
 }

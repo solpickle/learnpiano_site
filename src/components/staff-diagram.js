@@ -15,8 +15,15 @@ let staffDiagramInstance = 0;
 
 export function buildStaffDiagramModel(config) {
   const notes = [];
+  const measureEndUnits = config.measureEndUnits ?? (config.measureEnds ?? []).map((beats) => beats * 2);
   let elapsedUnits = 0;
+  let measureIndex = 0;
+  let accidentalState = new Map();
   for (const source of config.notes) {
+    while (measureIndex < measureEndUnits.length && elapsedUnits >= measureEndUnits[measureIndex]) {
+      measureIndex += 1;
+      accidentalState = new Map();
+    }
     const match = source.rest ? null : /^(?<letter>[A-G])(?<accidental>[#b♯♭]?)(?<octave>[45])$/.exec(source.note);
     if (!source.rest && (!match || !(source.note.replace(/[b#♭♯]/, "") in STEPS_FROM_E4))) throw new RangeError(`Unsupported staff pitch spelling: ${source.note}.`);
     const duration = source.value ?? "quarter";
@@ -26,17 +33,34 @@ export function buildStaffDiagramModel(config) {
     const pitch = source.rest ? null : source.note.replace(/[b#♭♯]/, "");
     const step = pitch ? STEPS_FROM_E4[pitch] : 2;
     const accidental = source.rest ? "" : match.groups.accidental;
+    const accidentalKey = source.rest ? null : `${match.groups.letter}${match.groups.octave}`;
+    const normalizedAccidental = accidental === "#" ? "♯" : accidental === "b" ? "♭" : accidental;
+    let displayAccidental = normalizedAccidental;
+    if (!source.rest) {
+      const previousAccidental = accidentalState.get(accidentalKey);
+      if (normalizedAccidental) {
+        if (previousAccidental === normalizedAccidental) displayAccidental = "";
+        accidentalState.set(accidentalKey, normalizedAccidental);
+      } else {
+        displayAccidental = previousAccidental ? "♮" : "";
+        accidentalState.set(accidentalKey, "");
+      }
+    }
     const xUnits = elapsedUnits + durationUnits / 2;
-    notes.push({ ...source, accidental, duration, durationUnits, durationBeats: durationUnits / 2, startUnits: elapsedUnits, xUnits, x: STAFF_NOTE_START_X + xUnits * BEAT_WIDTH / 2, step, y: STAFF_BOTTOM - step * STAFF_STEP });
+    const wholeMeasureRest = source.rest === "whole" && duration === "whole" && config.timeSignature && [2, 3].includes(config.timeSignature[0]) && durationUnits === config.timeSignature[0] * 2;
+    if (source.rest && !["eighth", "quarter", "half", "whole"].includes(source.rest)) throw new RangeError(`Unsupported staff rest value: ${source.rest}.`);
+    if (source.rest && source.rest !== duration && !wholeMeasureRest) throw new RangeError(`Staff rest symbol "${source.rest}" must match its duration value "${duration}".`);
+    if (!wholeMeasureRest && durationUnits !== NOTE_VALUE_UNITS[duration]) throw new RangeError(`Staff duration value "${duration}" requires ${NOTE_VALUE_UNITS[duration]} eighth-note units; received ${durationUnits}.`);
+    notes.push({ ...source, accidental, displayAccidental, duration, durationUnits, durationBeats: durationUnits / 2, startUnits: elapsedUnits, xUnits, x: STAFF_NOTE_START_X + xUnits * BEAT_WIDTH / 2, step, y: STAFF_BOTTOM - step * STAFF_STEP });
     elapsedUnits += durationUnits;
   }
-  const measureEndUnits = config.measureEndUnits ?? (config.measureEnds ?? []).map((beats) => beats * 2);
   for (const [index, end] of measureEndUnits.entries()) {
     if (!Number.isInteger(end) || end < 1 || (index && end <= measureEndUnits[index - 1]) || end > elapsedUnits) throw new RangeError("Staff measure boundaries must be increasing eighth-note units within the phrase.");
   }
   if (config.timeSignature) {
     const [numerator, denominator] = config.timeSignature;
     if (![2, 3, 4].includes(numerator) || denominator !== 4) throw new RangeError("Staff diagrams support simple 2/4, 3/4, and 4/4 measures.");
+    if (elapsedUnits % (numerator * 2) !== 0) throw new RangeError(`The written phrase must fill complete ${numerator}/4 measures.`);
     if (measureEndUnits.length && measureEndUnits.at(-1) !== elapsedUnits) throw new RangeError("The final bar line must match the total written duration.");
     let previousEnd = 0;
     for (const end of measureEndUnits) {
@@ -112,7 +136,7 @@ export function createStaffDiagram(config, doc = globalThis.document) {
       return;
     }
     if (note.note.replace(/[b#♭♯]/, "") === "C4") svg.append(svgEl(doc, "line", { class: "staff-ledger-line", x1: x - 11, x2: x + 11, y1: y, y2: y }));
-    if (note.accidental) svg.append(svgEl(doc, "text", { class: "staff-accidental", x: x - 13, y: y + 4, "text-anchor": "middle" }, note.accidental === "b" || note.accidental === "♭" ? "♭" : note.accidental === "#" || note.accidental === "♯" ? "♯" : "♮"));
+    if (note.displayAccidental) svg.append(svgEl(doc, "text", { class: "staff-accidental", x: x - 13, y: y + 4, "text-anchor": "middle" }, note.displayAccidental));
     svg.append(svgEl(doc, "ellipse", {
       class: `staff-notehead ${note.durationUnits < 4 ? "is-filled" : "is-open"}`,
       cx: x, cy: y, rx: 7, ry: 5, transform: `rotate(-18 ${x} ${y})`,
@@ -139,7 +163,8 @@ export function createStaffSongScore(song, { octave = 4, hand = "right", fingerB
     const notes = measures.flatMap(({ events }) => events.map((event) => {
       const value = typeof event === "string" ? { note: event, beats: 1 } : event;
       const durationUnits = value.rest ? value.durationUnits : value.beats * 2;
-      return { ...(value.rest ? { rest: value.rest } : { note: `${value.note}${octave}`, finger: value.fingers?.[hand] ?? fingerByNote[value.note] }), value: durationUnits === 1 ? "eighth" : durationUnits === 2 ? "quarter" : durationUnits === 3 ? "dotted-quarter" : durationUnits === 4 ? "half" : durationUnits === 6 ? "dotted-half" : "whole", durationUnits };
+      const writtenValue = value.rest ?? (durationUnits === 1 ? "eighth" : durationUnits === 2 ? "quarter" : durationUnits === 3 ? "dotted-quarter" : durationUnits === 4 ? "half" : durationUnits === 6 ? "dotted-half" : "whole");
+      return { ...(value.rest ? { rest: value.rest } : { note: `${value.note}${octave}`, finger: value.fingers?.[hand] ?? fingerByNote[value.note] }), value: writtenValue, durationUnits };
     }));
     const measureEnds = [];
     let beatTotal = 0;

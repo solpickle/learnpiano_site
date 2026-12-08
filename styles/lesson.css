@@ -201,6 +201,8 @@
 .theory-step { fill: #6f92bd; font: 700 11px var(--font-body); }
 .theory-step.is-half-step { fill: #b68035; }
 .theory-degree-label { fill: var(--color-muted); font: 10px var(--font-body); }
+.theory-keyboard-reference-label { fill: var(--color-muted); font: 9px var(--font-body); }
+.theory-black-key.is-tonic { fill: var(--color-sage); }
 .theory-key.is-tonic { fill: var(--color-sage-soft); }
 .theory-key.is-highlight { fill: var(--color-blue-soft); }
 .theory-key.is-highlight.is-tonic { fill: var(--color-sage); }
