@@ -13,7 +13,7 @@ LearnPiano is a buildless static site. Semantic HTML pages load CSS and vanilla 
 - `content/practice.js` — Practice Studio category metadata and entries, including references to lessons and repertoire.
 - `lessons/<id>/` — stable lesson routes for published entries.
 - `src/practice.js` and existing page controllers — direct DOM-based view rendering.
-- `src/components/` — reusable keyboard, staff, musical exercise, technique, homework and recognition components.
+- `src/components/` — reusable keyboard, staff, theory, rhythm, transposition, musical exercise, technique, homework and recognition components.
 - `src/progress.js` — versioned localStorage progress helpers.
 - `styles/` — shared design tokens/components and destination stylesheets.
 - `tests/` — Node built-in test coverage.
@@ -25,15 +25,15 @@ Relative links keep both application routes and assets working under the `/learn
 
 ## Practice Studio data and rendering
 
-`content/practice.js` is the single registry for the 24 initial practice entries and seven non-empty categories. An entry carries an ID, route, category, difficulty, suggested duration, objective, relevant lesson IDs, instructions, and a reusable exercise, staff phrase, song reference, creative prompt, or homework references as appropriate. The registry imports existing Chapter 1 exercise data and canonical songs instead of retranscribing them.
+`content/practice.js` is the single registry for 36 practice entries across seven non-empty categories. An entry carries an ID, route, category, difficulty, suggested duration, objective, relevant lesson IDs, instructions, and reusable exercise, staff phrase, rhythm, theory diagram, transposition, song reference, creative prompt, or homework references as appropriate. The registry reuses canonical song data instead of retranscribing it.
 
-`practice/index.html` renders grouped catalogue cards. `practice/entry/index.html` reads a stable `id` query parameter and selects the matching renderer. Physical-practice visits do not set a course position, learning state, bookmark, or completion record. Sight-reading uses the existing C4–G4 treble SVG and two independent, initially hidden assistance toggles; no answer or performance quiz is required. Song entries use the shared song registry and the established musical exercise component. Homework references existing entries rather than duplicating their content; suggested minutes are not timed or tracked.
+`practice/index.html` renders grouped catalogue cards. `practice/entry/index.html` reads a stable `id` query parameter and selects the matching renderer. Physical-practice visits do not set a course position, learning state, bookmark, or completion record. Sight-reading uses the static treble SVG, supports natural and single accidental spellings from C4 through F5, and keeps its note-name and finger-number controls independent and initially hidden. Rhythm grids use eighth-note units and validate complete 2/4, 3/4, or 4/4 measures. Song entries use the shared canonical song registry. Homework references existing entries rather than duplicating their content; suggested minutes are not timed or tracked.
 
 ## Existing lesson and exercise rendering
 
 Only lessons marked `published` are navigable. Home, Learn, and My Learning link to their stable routes; planned lessons remain plain text. Direct lesson exploration does not move guided course position; explicit home journey and next-lesson actions retain their established behavior.
 
-Lessons use a shared data-driven renderer. Small visual modules remain replaceable and scoped: static keyboard diagrams, limited treble C4–G4 staff views, hand/posture SVGs, aligned beat tables, and optional homework suggestions. The exercise renderer distinguishes new onsets, repeated presses, holds and rests in both text and accessible markup. It is not a general notation or audio engine.
+Lessons use a shared data-driven renderer. Small visual modules remain replaceable and scoped: keyboard diagrams; static pitch-distance, scale, interval and enharmonic illustrations; pitch-class and scale-degree helpers; treble staff examples; transposition tables; rhythm grids; hand/posture SVGs; aligned beat tables; and optional homework suggestions. The existing versioned local progress schema remains unchanged. The exercise renderer distinguishes new onsets, repeated presses, holds and rests in both text and accessible markup. These components are instructional examples, not a general notation or audio engine.
 
 ## Validation and deployment
 

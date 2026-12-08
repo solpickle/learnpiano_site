@@ -39,7 +39,7 @@ const plan = [
   ]],
 ];
 
-const publishedLessonIds = new Set(["keyboard-01", "keyboard-02", "keyboard-03", "keyboard-04", "keyboard-05", "keyboard-06"]);
+const publishedLessonIds = new Set(["keyboard-01", "keyboard-02", "keyboard-03", "keyboard-04", "keyboard-05", "keyboard-06", "notes-01", "notes-04", "notes-06", "notes-07"]);
 
 export const lessons = plan.flatMap(([chapterId, , , outline]) => outline.map(([id, title, objective], index) => ({
   id,
@@ -48,7 +48,7 @@ export const lessons = plan.flatMap(([chapterId, , , outline]) => outline.map(([
   title,
   objective,
   status: publishedLessonIds.has(id) ? "published" : "planned",
-  duration: id === "keyboard-01" ? "5–7 minutes" : ["keyboard-03", "keyboard-04", "keyboard-05"].includes(id) ? "8–12 minutes" : id === "keyboard-06" ? "10–15 minutes" : "5–15 minutes",
+  duration: id === "keyboard-01" ? "5–7 minutes" : ["keyboard-03", "keyboard-04", "keyboard-05", "notes-01"].includes(id) ? "8–12 minutes" : ["keyboard-06", "notes-04", "notes-06", "notes-07"].includes(id) ? "10–15 minutes" : "5–15 minutes",
 })));
 
 export const chapters = plan.map(([id, title, objective, outline], index) => {

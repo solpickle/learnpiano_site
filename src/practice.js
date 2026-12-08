@@ -2,6 +2,9 @@ import { getPracticeEntry, practiceCategories, practiceEntries, getSongAccompani
 import { lessonContentById } from "../content/lessons/index.js";
 import { buildMelodyExerciseFromSong, buildOctaveExerciseFromSong, createMusicalExercise } from "./components/musical-exercise.js";
 import { createStaffDiagram } from "./components/staff-diagram.js";
+import { createTheoryDiagram } from "./components/theory-diagrams.js";
+import { createRhythmDiagram } from "./components/rhythm-diagram.js";
+import { createTranspositionDiagram } from "./components/transposition-diagram.js";
 import { createKeyboardDiagram } from "./components/keyboard-diagram.js";
 
 const isEntryRoute = location.pathname.includes("/practice/entry/");
@@ -52,6 +55,9 @@ function renderEntry(root, entry) {
   );
   if (entry.type === "sight-reading") renderSightReading(root, entry);
   else if (entry.type === "song") renderSong(root, entry);
+  else if (entry.type === "rhythm") renderRhythms(root, entry);
+  else if (entry.type === "theory") root.append(createTheoryDiagram(entry.theoryDiagram));
+  else if (entry.type === "transposition") root.append(createTranspositionDiagram(entry.transposition, getSongForPractice(entry)));
   else if (entry.type === "creative") renderCreative(root, entry);
   else if (entry.type === "homework") renderHomework(root, entry);
   else renderExercise(root, entry);
@@ -90,7 +96,8 @@ function renderSightReading(root, entry) {
   const update = () => {
     diagram.replaceChildren(...measures.map((notes, index) => {
       const section = make("section", "practice-staff-measure");
-      section.append(make("h3", "", `Measure ${index + 1}`), createStaffDiagram({ title: `${entry.title}, measure ${index + 1}`, description: "A treble-clef practice measure using notes C4 through G4. Optional note-name and finger-number labels can be revealed separately.", caption: "4/4 · four beats", notes, measureEnds: [4], timeSignature: [4, 4], ...assist }));
+      const [beats, beatUnit] = entry.staff.timeSignature;
+      section.append(make("h3", "", `Measure ${index + 1}`), createStaffDiagram({ title: `${entry.title}, measure ${index + 1}`, description: "A short treble-clef practice measure. Optional note-name and finger-number labels can be revealed separately.", caption: `${beats}/${beatUnit} · ${beats} quarter-note beats`, notes, measureEnds: [beats], timeSignature: entry.staff.timeSignature, ...assist }));
       return section;
     }));
   };
@@ -109,20 +116,32 @@ function renderSightReading(root, entry) {
 function splitStaffMeasures(staff) {
   const measures = [];
   let current = [];
-  let beatsInMeasure = 0;
+  let unitsInMeasure = 0;
+  const measureUnits = staff.timeSignature[0] * 2;
+  const durationUnits = { eighth: 1, quarter: 2, "dotted-quarter": 3, half: 4, "dotted-half": 6, whole: 8 };
   for (const note of staff.notes) {
-    const duration = { quarter: 1, half: 2, whole: 4 }[note.value];
-    if (beatsInMeasure + duration > 4) throw new RangeError("Each sight-reading measure must contain four beats.");
+    const units = note.durationUnits ?? durationUnits[note.value];
+    if (!Number.isInteger(units) || units < 1) throw new RangeError(`Unsupported sight-reading duration: ${note.value}.`);
+    if (unitsInMeasure + units > measureUnits) throw new RangeError(`Each sight-reading measure must contain ${staff.timeSignature[0]} beats.`);
     current.push(note);
-    beatsInMeasure += duration;
-    if (beatsInMeasure === 4) {
+    unitsInMeasure += units;
+    if (unitsInMeasure === measureUnits) {
       measures.push(current);
       current = [];
-      beatsInMeasure = 0;
+      unitsInMeasure = 0;
     }
   }
-  if (current.length || !measures.length) throw new RangeError("Sight-reading measures must be complete four-beat groups.");
+  if (current.length || !measures.length) throw new RangeError("Sight-reading measures must be complete groups matching their time signature.");
   return measures;
+}
+
+function renderRhythms(root, entry) {
+  for (const [index, rhythm] of entry.rhythms.entries()) {
+    const section = make("section", "practice-rhythm");
+    section.append(make("h2", "", rhythm.label));
+    section.append(createRhythmDiagram({ title: `${entry.title}: ${rhythm.label}`, description: `A ${rhythm.timeSignature[0]}/${rhythm.timeSignature[1]} measure shown on an eighth-note subdivision grid. New onsets, continuations, and rests have distinct labels.`, ...rhythm }));
+    root.append(section);
+  }
 }
 
 function renderSong(root, entry) {

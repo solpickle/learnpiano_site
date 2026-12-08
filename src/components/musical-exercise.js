@@ -105,7 +105,7 @@ export function buildMelodyExerciseFromSong(song, { hands = ["right"], octaveByH
           const repeated = previousNote === event.note;
           beats.push({
             note: `${event.note}${octave}`,
-            finger: fingerByNote[hand][event.note],
+            finger: event.fingers?.[hand] ?? fingerByNote[hand][event.note],
             action: event.beats > 1 ? "hold" : repeated ? "repeat" : "new",
             repeated,
             durationBeats: event.beats,
@@ -147,11 +147,11 @@ export function buildOctaveExerciseFromSong(song, {
         number: measure.number,
         rightHand: measure.events.map((sourceEvent) => {
           const event = typeof sourceEvent === "string" ? { note: sourceEvent, beats: 1 } : sourceEvent;
-          return { note: `${event.note}${rightOctave}`, finger: fingerByHand.right[event.note], beats: event.beats };
+          return { note: `${event.note}${rightOctave}`, finger: event.fingers?.right ?? fingerByHand.right[event.note], beats: event.beats };
         }),
         leftHand: measure.events.map((sourceEvent) => {
           const event = typeof sourceEvent === "string" ? { note: sourceEvent, beats: 1 } : sourceEvent;
-          return { note: `${event.note}${leftOctave}`, finger: fingerByHand.left[event.note], beats: event.beats };
+          return { note: `${event.note}${leftOctave}`, finger: event.fingers?.left ?? fingerByHand.left[event.note], beats: event.beats };
         }),
       })),
     }],

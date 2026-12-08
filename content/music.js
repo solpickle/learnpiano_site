@@ -73,10 +73,34 @@ export const odeToJoy = Object.freeze({
   measures: toMeasures(odeToJoyMeasures),
 });
 
+const twinkleMeasures = [
+  [
+    { note: "C", beats: 1, fingers: { right: 1, left: 5 } },
+    { note: "C", beats: 1, fingers: { right: 1, left: 5 } },
+    { note: "G", beats: 1, fingers: { right: 5, left: 1 } },
+    { note: "G", beats: 1, fingers: { right: 5, left: 1 } },
+  ],
+  [
+    { note: "A", beats: 1, fingers: { right: 5, left: 1 } },
+    { note: "A", beats: 1, fingers: { right: 5, left: 1 } },
+    { note: "G", beats: 2, fingers: { right: 4, left: 2 } },
+  ],
+];
+
+export const twinkleTwinkle = Object.freeze({
+  id: "twinkle-twinkle-little-star",
+  title: "Twinkle, Twinkle, Little Star",
+  version: "Opening two-measure C-major excerpt, 4/4",
+  timeSignature: [4, 4],
+  phrases: [{ title: "Opening phrase · Measures 1–2", measureNumbers: [1, 2] }],
+  measures: toMeasures(twinkleMeasures),
+});
+
 export const songs = Object.freeze({
   [maryHadALittleLamb.id]: maryHadALittleLamb,
   [hotCrossBuns.id]: hotCrossBuns,
   [odeToJoy.id]: odeToJoy,
+  [twinkleTwinkle.id]: twinkleTwinkle,
 });
 
 export const getSong = (id) => songs[id];

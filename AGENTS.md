@@ -1,6 +1,6 @@
 # LearnPiano project guide
 
-Read this file and `ROADMAP.md` before changing the project. Steps 01–06 established the foundation and six published Chapter 1 lessons. Step 07 establishes the 24-lesson V1 plan and Practice Studio. Implement only the approved scope of the active milestone; do not begin Step 08 without approval.
+Read this file and `ROADMAP.md` before changing the project. Steps 01–07 are merged; Chapter 1 and the Practice Studio are live. Step 08 adds all four Chapter 2 lessons and matching exercises. Implement only the approved scope of the active milestone; do not begin Step 09 until Step 08 has been reviewed and the next scope approved.
 
 ## Permanent product principles
 
@@ -45,13 +45,13 @@ Read this file and `ROADMAP.md` before changing the project. Steps 01–06 estab
 ## Curriculum and publication
 
 - `content/curriculum.js` is the active 24-lesson V1 manifest. The detailed original 52-topic outline belongs in `docs/post-v1-curriculum-backlog.md`; it is a future expansion reference, not the current course denominator.
-- Only entries with `status: "published"` are lesson links. Keep the six existing Chapter 1 IDs, URLs, content, bookmarks, states, and guided-position behavior intact.
+- Only entries with `status: "published"` are lesson links. Keep all ten published IDs, URLs, content, bookmarks, states, and guided-position behavior intact.
 - Keep lesson prose in `content/lessons/` and use the shared data-driven reader. Omit visual or interactive sections when they do not support the teaching point.
 - Future lessons normally include matching physical exercises in Practice Studio as required above.
 
 ## Scope boundaries
 
-Step 07 implements a 24-entry active V1 plan, preserves the original detailed 52-topic plan as a backlog, and adds a data-driven Practice Studio with approximately 24 useful exercises. Exactly six keyboard lessons remain published. It does not implement Chapter 2 lesson prose, complex engines, accounts, backend services, timers, scoring, or persistent homework tracking.
+Step 08 publishes the four existing Chapter 2 lesson IDs and adds matching Practice Studio exercises while preserving the 24-lesson manifest and original 52-topic backlog. Small static diagrams support pitch distances, scales, intervals, transposition, staff notation, and rhythm. No full notation engine, virtual instrument, audio/MIDI, accounts, backend, timers, scoring, or persistent homework tracking is in scope.
 
 ## Workflow and validation
 
