@@ -57,7 +57,7 @@ test("all five app destinations are linked from the homepage and share navigatio
 
 test("static relative page and asset paths resolve under a repository subpath", async () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "practice/index.html", "practice/entry/index.html", "lessons/keyboard-01/index.html", "lessons/keyboard-02/index.html", "lessons/keyboard-03/index.html", "lessons/keyboard-04/index.html", "lessons/keyboard-05/index.html", "lessons/keyboard-06/index.html"];
+  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "practice/index.html", "practice/entry/index.html", ...["keyboard-01", "keyboard-02", "keyboard-03", "keyboard-04", "keyboard-05", "keyboard-06", "notes-01", "notes-04", "notes-06", "notes-07"].map((id) => `lessons/${id}/index.html`)];
   for (const page of pages) {
     const source = await readFile(resolve(root, page), "utf8");
     const links = [...source.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);
@@ -68,6 +68,25 @@ test("static relative page and asset paths resolve under a repository subpath", 
       await access(resolve(root, dirname(page), path));
     }
   }
+});
+
+test("Chapter 2 publishes four relative routes and links every lesson practice reference", async () => {
+  const { practiceEntries } = await import("../content/practice.js");
+  const ids = ["notes-01", "notes-04", "notes-06", "notes-07"];
+  for (const id of ids) {
+    assert.ok(lessonContentById[id], `${id} is registered`);
+    const page = await readFile(new URL(`../lessons/${id}/index.html`, import.meta.url), "utf8");
+    assert.match(page, new RegExp(`data-lesson-id="${id}"`));
+    for (const ref of lessonContentById[id].sections.flatMap(({ practiceIds = [] }) => practiceIds)) {
+      assert.ok(practiceEntries.some(({ id: practiceId }) => practiceId === ref), `${id} points to existing practice ${ref}`);
+    }
+  }
+  const curriculum = await readFile(new URL("../content/curriculum.js", import.meta.url), "utf8");
+  const learn = await readFile(new URL("../src/learn.js", import.meta.url), "utf8");
+  const home = await readFile(new URL("../src/home.js", import.meta.url), "utf8");
+  assert.match(curriculum, /"notes-01", "notes-04", "notes-06", "notes-07"/);
+  assert.match(learn, /lesson\.status === "published" \? `<a href="\.\.\/lessons/);
+  assert.match(home, /\.\/lessons\/\$\{firstPublished\.id\}\//);
 });
 
 test("Lesson 2 is registered, linked to Lesson 1, and points to the next curriculum lesson", async () => {

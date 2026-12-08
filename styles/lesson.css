@@ -160,6 +160,7 @@
 .staff-time-signature { fill: #28332f; font: 700 17px var(--font-body); }
 .staff-bar-line { stroke: #28332f; stroke-width: 1.4; }
 .staff-ledger-line { stroke: #28332f; stroke-width: 1.5; }
+.staff-rest { fill: var(--color-ink); }
 .staff-notehead { stroke: #28332f; stroke-width: 1.4; }
 .staff-notehead.is-filled { fill: var(--color-sage); }
 .staff-notehead.is-open { fill: #fff; }
@@ -181,6 +182,53 @@
 .practice-task-duration { color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .lesson-section-safety { border-color: #f2e1c1; background: var(--color-amber-soft); }
 .lesson-section-safety p:last-child { margin-bottom: 0; }
+.theory-diagram, .rhythm-diagram, .transposition-diagram { display: block; width: 100%; min-width: 0; margin: 10px 0 0; }
+.theory-diagram svg, .rhythm-diagram svg { display: block; width: 100%; height: auto; overflow: visible; }
+.theory-diagram figcaption, .rhythm-diagram figcaption { margin-top: 6px; color: var(--color-muted); font-size: 11px; line-height: 1.45; }
+.theory-key { fill: #fff; stroke: #87938c; stroke-width: 1.4; }
+.theory-key-label { fill: #28332f; font: 12px var(--font-body); }
+.theory-black-key { fill: #28332f; }
+.theory-black-key.is-semitone { fill: var(--color-sage); }
+.theory-black-label { fill: #fff; font: 7px var(--font-body); }
+.theory-distance-arc, .theory-whole-bracket { fill: none; stroke: #6f92bd; stroke-width: 2; }
+.theory-interval-label, .theory-row-label, .theory-interval-notes, .theory-interval-name, .theory-enharmonic-label, .theory-equals { fill: #28332f; font: 10px var(--font-body); }
+.theory-interval-line { stroke: #527c68; stroke-width: 2; }
+.theory-interval-point { fill: #527c68; }
+.theory-enharmonic-key { fill: var(--color-blue-soft); stroke: #c7d5e2; }
+.theory-note-box { fill: var(--color-sage-soft); }
+.theory-note-box.is-tonic { fill: var(--color-sage); }
+.theory-note-label.is-tonic { fill: #fff; }
+.theory-step { fill: #6f92bd; font: 700 11px var(--font-body); }
+.theory-step.is-half-step { fill: #b68035; }
+.theory-degree-label { fill: var(--color-muted); font: 10px var(--font-body); }
+.theory-keyboard-reference-label { fill: var(--color-muted); font: 9px var(--font-body); }
+.theory-black-key.is-tonic { fill: var(--color-sage); }
+.theory-key.is-tonic { fill: var(--color-sage-soft); }
+.theory-key.is-highlight { fill: var(--color-blue-soft); }
+.theory-key.is-highlight.is-tonic { fill: var(--color-sage); }
+.theory-key.is-in-scale { fill: var(--color-blue-soft); }
+.theory-key.is-in-scale.is-tonic { fill: var(--color-sage); }
+.theory-key.is-black { fill: #28332f; }
+.theory-black-key.is-in-scale { fill: var(--color-sage); }
+.theory-note-label, .theory-degree-label, .theory-interval-label, .theory-formula-label, .theory-caption-label, .theory-row-label { fill: #28332f; font: 600 12px var(--font-body); }
+.theory-interval-label, .theory-formula-label { fill: var(--color-sage-dark); }
+.theory-semitone { stroke: #6f92bd; stroke-width: 2; fill: none; }
+.theory-whole-tone { stroke: #527c68; stroke-width: 2; fill: none; }
+.theory-interval-path { fill: none; stroke: #527c68; stroke-width: 2; }
+.theory-node { fill: var(--color-blue-soft); stroke: #6f92bd; stroke-width: 1.5; }
+.theory-phrase { margin-top: 12px; overflow-x: auto; }
+.theory-phrase table, .transposition-diagram table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.theory-phrase th, .theory-phrase td, .transposition-diagram th, .transposition-diagram td { padding: 6px 4px; border-bottom: 1px solid var(--color-line); text-align: center; }
+.theory-phrase th:first-child, .transposition-diagram th:first-child { text-align: left; }
+.transposition-diagram { overflow-x: auto; }
+.rhythm-cell.is-onset { fill: var(--color-blue-soft); stroke: #b9cbde; }
+.rhythm-cell.is-repeat { fill: var(--color-sage-soft); stroke: #a6c1ae; }
+.rhythm-cell.is-hold { fill: #f1f2ef; stroke: #dfe2dd; }
+.rhythm-cell.is-rest { fill: var(--color-amber-soft); stroke: #eddbbd; }
+.rhythm-count { fill: var(--color-muted); font: 10px var(--font-body); }
+.rhythm-time-signature { fill: #28332f; font: 600 10px var(--font-body); }
+.rhythm-note-label { fill: #28332f; font: 600 10px var(--font-body); }
+.rhythm-action-label { fill: #68746d; font: 9px var(--font-body); }
 @media (max-width: 600px) {
   body { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   .lesson-main { width: min(calc(100% - 32px), 600px); padding-top: 10px; }
@@ -188,4 +236,5 @@
   .lesson-heading h1 { font-size: 22px; }
   .keyboard-diagram { margin-top: 8px; }
   .staff-song-score { grid-template-columns: minmax(0, 1fr); }
+  .theory-phrase table, .transposition-diagram table { font-size: 11px; }
 }

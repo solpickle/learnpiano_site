@@ -1,5 +1,6 @@
 import { chapters, getLesson, lessons } from "../content/curriculum.js";
 import { getSong } from "../content/music.js";
+import { getPracticeEntry } from "../content/practice.js";
 import { lessonContentById } from "../content/lessons/index.js";
 import { createKeyboardDiagram } from "./components/keyboard-diagram.js";
 import { createNoteRecognitionPractice } from "./components/note-recognition.js";
@@ -7,6 +8,9 @@ import { createFingerNumberingDiagram, createPostureDiagram } from "./components
 import { buildMelodyExerciseFromSong, createMusicalExercise } from "./components/musical-exercise.js";
 import { createPracticeHomework } from "./components/practice-homework.js";
 import { createStaffDiagram, createStaffSongScore } from "./components/staff-diagram.js";
+import { createTheoryDiagram } from "./components/theory-diagrams.js";
+import { createRhythmDiagram } from "./components/rhythm-diagram.js";
+import { createTranspositionDiagram } from "./components/transposition-diagram.js";
 import { evaluateSelfCheck, getSelfCheckQuestions } from "./lesson-utils.js";
 import { readProgress, setCoursePosition, setLessonState, toggleBookmark, writeProgress } from "./progress.js";
 
@@ -70,6 +74,7 @@ function renderSection(section) {
     const body = makeElement("div", "lesson-optional-content");
     appendParagraphs(body, section.paragraphs);
     if (section.component === "musical-exercise") body.append(createMusicalExercise(section.exercise));
+    if (section.component === "rhythm-diagram") body.append(createRhythmDiagram(section.rhythmDiagram));
     details.append(body);
     return details;
   }
@@ -93,9 +98,16 @@ function renderSection(section) {
   }
   if (section.component === "staff-diagram") for (const diagram of section.staffDiagrams ?? []) sectionElement.append(createStaffDiagram(diagram));
   if (section.component === "staff-score") sectionElement.append(createStaffSongScore(getSong(section.songId), section.staffScore));
+  const appendTheoryDiagram = (diagram) => sectionElement.append(diagram.kind === "rhythm-duration" ? createRhythmDiagram(diagram) : createTheoryDiagram(diagram));
+  if (section.component === "theory-diagram" && section.theoryDiagram) appendTheoryDiagram(section.theoryDiagram);
+  for (const diagram of section.theoryDiagrams ?? []) appendTheoryDiagram(diagram);
+  if (section.component === "rhythm-diagram") sectionElement.append(createRhythmDiagram(section.rhythmDiagram));
+  if (section.component === "transposition-diagram") sectionElement.append(createTranspositionDiagram(section.transposition, section.transposition.songId ? getSong(section.transposition.songId) : null));
   if (section.component === "practice-homework") sectionElement.append(createPracticeHomework(section.plan));
   if (section.component === "note-recognition") sectionElement.append(createNoteRecognitionPractice());
   if (section.list) appendList(sectionElement, section.list, section.kind === "practice");
+  appendParagraphs(sectionElement, section.paragraphsAfterDiagram);
+  if (section.practiceIds?.length) sectionElement.append(renderPracticeLinks(section.practiceIds));
   if (section.links?.length) {
     const linkList = makeElement("ul", "chapter-review-links");
     for (const link of section.links) {
@@ -110,6 +122,21 @@ function renderSection(section) {
   }
   if (section.closing) sectionElement.append(makeElement("p", "lesson-closing", section.closing));
   return sectionElement;
+}
+
+function renderPracticeLinks(ids) {
+  const nav = makeElement("nav", "lesson-practice-links");
+  nav.setAttribute("aria-label", "Related Practice Studio exercises");
+  const list = makeElement("ul", "chapter-review-links");
+  for (const id of ids) {
+    const entry = getPracticeEntry(id);
+    if (!entry) continue;
+    const item = makeElement("li");
+    item.append(makeLink(`../../practice/entry/?id=${encodeURIComponent(entry.id)}`, entry.title, "chapter-review-link"));
+    list.append(item);
+  }
+  nav.append(list);
+  return nav;
 }
 
 function renderSelfCheckDetails(questions, title = "Quick self-check (optional)") {

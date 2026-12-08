@@ -7,12 +7,19 @@ import { keyboard03 } from "../content/lessons/keyboard-03.js";
 import { keyboard04 } from "../content/lessons/keyboard-04.js";
 import { keyboard05 } from "../content/lessons/keyboard-05.js";
 import { keyboard06 } from "../content/lessons/keyboard-06.js";
+import { notes01 } from "../content/lessons/notes-01.js";
+import { notes04 } from "../content/lessons/notes-04.js";
+import { notes06 } from "../content/lessons/notes-06.js";
+import { notes07 } from "../content/lessons/notes-07.js";
 import { getSong, maryHadALittleLamb, hotCrossBuns } from "../content/music.js";
 import { lessonContentById } from "../content/lessons/index.js";
 import { getLesson } from "../content/curriculum.js";
 import { buildKeyboardDiagramModel, getKeyboardLayout } from "../src/components/keyboard-diagram.js";
 import { buildMelodyExerciseFromSong, buildMusicalExerciseModel, getExerciseActionDescription } from "../src/components/musical-exercise.js";
 import { buildStaffDiagramModel, createStaffDiagram, createStaffSongScore } from "../src/components/staff-diagram.js";
+import { createRhythmDiagram } from "../src/components/rhythm-diagram.js";
+import { createTheoryDiagram } from "../src/components/theory-diagrams.js";
+import { buildScale } from "../src/components/music-theory.js";
 import { evaluateSelfCheck, getSelfCheckQuestions } from "../src/lesson-utils.js";
 
 test("first lesson content matches its published curriculum identity", () => {
@@ -157,15 +164,23 @@ test("static treble staff maps C4–G4 and durations to accurate noteheads", () 
   const model = buildStaffDiagramModel({ notes: [{ note: "C4" }, { note: "D4" }, { note: "E4" }, { note: "F4" }, { note: "G4" }, { note: "G4", value: "half" }, { note: "C4", value: "whole" }] });
   assert.deepEqual(model.notes.map(({ note, y, duration }) => [note, y, duration]), [["C4",116,"quarter"],["D4",108,"quarter"],["E4",100,"quarter"],["F4",92,"quarter"],["G4",84,"quarter"],["G4",84,"half"],["C4",116,"whole"]]);
   assert.equal(model.totalBeats, 11);
-  assert.throws(() => buildStaffDiagramModel({ notes: [{ note: "A4" }] }), /support C4 through G4/);
+  assert.equal(buildStaffDiagramModel({ notes: [{ note: "A4" }] }).notes[0].y, 76);
+  assert.equal(buildStaffDiagramModel({ notes: [{ note: "F#4" }] }).notes[0].accidental, "#");
+  assert.equal(buildStaffDiagramModel({ notes: [{ note: "Bb4" }] }).notes[0].accidental, "b");
 
-  const timedMeasure = buildStaffDiagramModel({ timeSignature: [4, 4], notes: [{ note: "G4" }], measureEnds: [4] });
+  const timedMeasure = buildStaffDiagramModel({ timeSignature: [4, 4], notes: Array.from({ length: 4 }, () => ({ note: "G4" })), measureEnds: [4] });
   const clefToSignatureGap = timedMeasure.timeSignatureBounds.left - timedMeasure.clefBounds.right;
   const signatureToNoteGap = timedMeasure.notes[0].x - 7 - timedMeasure.timeSignatureBounds.right;
   assert.ok(clefToSignatureGap >= 8, `clef-to-signature gap is ${clefToSignatureGap} SVG units`);
   assert.ok(signatureToNoteGap >= 24, `signature-to-note gap is ${signatureToNoteGap} SVG units`);
   assert.equal(timedMeasure.notes[0].y, 84, "G4 remains on the second line from the bottom");
   assert.equal(timedMeasure.width, 320, "short examples retain a readable natural SVG size");
+});
+
+test("Chapter 2 lesson data follows its published IDs and teaching progression", () => {
+  assert.deepEqual([notes01.id, notes04.id, notes06.id, notes07.id], ["notes-01", "notes-04", "notes-06", "notes-07"]);
+  assert.deepEqual([notes01.nextLessonId, notes04.previousLessonId, notes04.nextLessonId, notes06.previousLessonId, notes06.nextLessonId, notes07.previousLessonId], ["notes-04", "notes-01", "notes-06", "notes-04", "notes-07", "notes-06"]);
+  assert.ok([notes01, notes04, notes06, notes07].every(({ selfChecks, sections }) => selfChecks.length > 0 && sections.some(({ kind }) => kind === "recap") && sections.some(({ kind }) => kind === "practice" || kind === "practice-homework" || kind === "homework") && sections.some(({ summary }) => summary?.startsWith("Optional practice"))));
 });
 
 test("staff SVG instances have unique, valid accessible title and description references", () => {
@@ -181,6 +196,117 @@ test("staff SVG instances have unique, valid accessible title and description re
   for (const svg of elements.filter(({ tagName }) => tagName === "svg")) {
     assert.ok(svg.attributes["aria-labelledby"].split(/\s+/).every((reference) => ids.includes(reference)));
   }
+});
+
+test("whole and half rests occupy their conventional treble-staff positions", () => {
+  const documentStub = {
+    createElement: (tagName) => svgStubElement(tagName),
+    createElementNS: (_namespace, tagName) => svgStubElement(tagName),
+  };
+  const whole = createStaffDiagram({ title: "Whole rest", description: "An empty measure.", notes: [{ rest: "whole", value: "whole" }] }, documentStub);
+  const half = createStaffDiagram({ title: "Half rest", description: "Two beats of silence.", notes: [{ rest: "half", value: "half" }] }, documentStub);
+  const wholeRest = collectStubElements(whole).find(({ attributes }) => attributes.class === "staff-rest");
+  const halfRest = collectStubElements(half).find(({ attributes }) => attributes.class === "staff-rest");
+  assert.equal(Number(wholeRest.attributes.y), 49, "whole rest hangs under the fourth staff line");
+  assert.equal(Number(halfRest.attributes.y), 66, "half rest sits on the middle staff line");
+});
+
+test("new theory and rhythm SVGs have unique accessible title and description references", () => {
+  const documentStub = {
+    createElement: (tagName) => svgStubElement(tagName),
+    createElementNS: (_namespace, tagName) => svgStubElement(tagName),
+  };
+  const scale = { kind: "scale", title: "C major", description: "A major scale diagram.", scale: [{ pitch: "C", pitchClass: 0, degree: 1 }, { pitch: "D", pitchClass: 2, degree: 2 }, { pitch: "E", pitchClass: 4, degree: 3 }, { pitch: "F", pitchClass: 5, degree: 4 }, { pitch: "G", pitchClass: 7, degree: 5 }, { pitch: "A", pitchClass: 9, degree: 6 }, { pitch: "B", pitchClass: 11, degree: 7 }, { pitch: "C", pitchClass: 0, degree: 8 }] };
+  const diagrams = [createTheoryDiagram(scale, documentStub), createTheoryDiagram(scale, documentStub), createRhythmDiagram({ title: "Quarter beats", description: "Four onsets.", timeSignature: [4, 4], events: Array.from({ length: 4 }, () => ({ note: "Tap", units: 2 })) }, documentStub)];
+  const elements = diagrams.flatMap(collectStubElements);
+  const ids = elements.map(({ attributes }) => attributes.id).filter(Boolean);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const svg of elements.filter(({ tagName }) => tagName === "svg")) assert.ok(svg.attributes["aria-labelledby"].split(/\s+/).every((reference) => ids.includes(reference)));
+});
+
+test("scale keyboards mark the actual tonic and the correct accidental keys", () => {
+  const documentStub = {
+    createElement: (tagName) => svgStubElement(tagName),
+    createElementNS: (_namespace, tagName) => svgStubElement(tagName),
+  };
+  const examples = [
+    ["C", "major", [0, 7], [], ["C", "D", "E", "F", "G", "A", "B", "C"]],
+    ["G", "major", [4], [6], ["G", "A", "B", "C", "D", "E", "F♯", "G"]],
+    ["F", "major", [3], [10], ["F", "G", "A", "B♭", "C", "D", "E", "F"]],
+    ["D", "major", [1], [1, 6], ["D", "E", "F♯", "G", "A", "B", "C♯", "D"]],
+    ["A", "natural-minor", [5], [], ["A", "B", "C", "D", "E", "F", "G", "A"]],
+    ["E", "natural-minor", [2], [6], ["E", "F♯", "G", "A", "B", "C", "D", "E"]],
+    ["C", "natural-minor", [0, 7], [3, 8, 10], ["C", "D", "E♭", "F", "G", "A♭", "B♭", "C"]],
+  ];
+  const blackPitchClasses = [1, 3, 6, 8, 10];
+  for (const [tonic, mode, tonicIndices, expectedBlackClasses, spellings] of examples) {
+    const diagram = createTheoryDiagram({ kind: "scale", title: `${tonic} ${mode}`, description: "Scale keyboard reference.", scale: buildScale(tonic, mode) }, documentStub);
+    const elements = collectStubElements(diagram);
+    const whiteTonicIndices = elements.filter(({ attributes }) => attributes.class?.split(/\s+/).includes("is-tonic") && attributes.class.includes("theory-key ")).map(({ attributes }) => Math.round((Number(attributes.x) - 34) / 37));
+    const blackElements = elements.filter(({ attributes }) => attributes.class?.includes("theory-black-key"));
+    const actualBlackPitchClasses = blackElements.flatMap(({ attributes }, index) => attributes.class.includes("is-in-scale") ? [blackPitchClasses[index]] : []);
+    const scaleLabels = elements.filter(({ attributes }) => attributes.class?.includes("theory-note-label")).map(({ text }) => text);
+    assert.deepEqual(whiteTonicIndices, tonicIndices, `${tonic} ${mode} tonic positions`);
+    assert.deepEqual(actualBlackPitchClasses, expectedBlackClasses, `${tonic} ${mode} uses the correct black keys`);
+    assert.deepEqual(scaleLabels, spellings, `${tonic} ${mode} retains written spellings`);
+    assert.ok(elements.some(({ text }) => text === `C–C keyboard reference · tonic ${buildScale(tonic, mode)[0].pitch}`));
+  }
+});
+
+test("staff notation rejects duration symbols and units that disagree", () => {
+  const values = [["eighth", 1], ["quarter", 2], ["dotted-quarter", 3], ["half", 4], ["dotted-half", 6], ["whole", 8]];
+  for (const [value, units] of values) assert.equal(buildStaffDiagramModel({ notes: [{ note: "C4", value, durationUnits: units }] }).notes[0].durationUnits, units);
+  assert.throws(() => buildStaffDiagramModel({ notes: [{ note: "C4", value: "quarter", durationUnits: 4 }] }), /requires 2 eighth-note units/);
+  assert.throws(() => buildStaffDiagramModel({ notes: [{ note: "C4", value: "eighth", durationUnits: 2 }] }), /requires 1 eighth-note units/);
+  assert.throws(() => buildStaffDiagramModel({ notes: [{ rest: "quarter", value: "quarter", durationUnits: 4 }] }), /requires 2 eighth-note units/);
+  assert.throws(() => buildStaffDiagramModel({ notes: [{ rest: "quarter", value: "half" }] }), /must match its duration value/);
+  for (const [numerator, units] of [[2, 4], [3, 6]]) {
+    assert.equal(buildStaffDiagramModel({ timeSignature: [numerator, 4], measureEnds: [numerator], notes: [{ rest: "whole", value: "whole", durationUnits: units }] }).totalBeatUnits, units);
+  }
+  assert.throws(() => buildStaffDiagramModel({ timeSignature: [3, 4], notes: [{ rest: "whole", value: "whole", durationUnits: 8 }] }), /fill complete 3\/4 measures/);
+});
+
+test("each standard note value renders its conventional notehead, stem, flag, and dot", () => {
+  const documentStub = {
+    createElement: (tagName) => svgStubElement(tagName),
+    createElementNS: (_namespace, tagName) => svgStubElement(tagName),
+  };
+  const expected = [
+    ["eighth", true, true, true, false],
+    ["quarter", true, true, false, false],
+    ["dotted-quarter", true, true, false, true],
+    ["half", false, true, false, false],
+    ["dotted-half", false, true, false, true],
+    ["whole", false, false, false, false],
+  ];
+  for (const [value, filled, stem, flag, dot] of expected) {
+    const figure = createStaffDiagram({ title: value, description: `${value} note`, notes: [{ note: "C4", value }] }, documentStub);
+    const elements = collectStubElements(figure);
+    const head = elements.find(({ attributes }) => attributes.class?.startsWith("staff-notehead"));
+    assert.equal(head.attributes.class.includes("is-filled"), filled, `${value} head fill`);
+    assert.equal(elements.some(({ attributes }) => attributes.class === "staff-note-stem"), stem, `${value} stem`);
+    assert.equal(elements.some(({ attributes }) => attributes.class === "staff-note-flag"), flag, `${value} flag`);
+    assert.equal(elements.some(({ attributes }) => attributes.class === "staff-note-dot"), dot, `${value} dot`);
+  }
+});
+
+test("staff accidentals repeat consistently, natural returns are explicit, and bars reset them", () => {
+  const documentStub = {
+    createElement: (tagName) => svgStubElement(tagName),
+    createElementNS: (_namespace, tagName) => svgStubElement(tagName),
+  };
+  const diagram = createStaffDiagram({
+    title: "Accidentals across three measures",
+    description: "F sharp and B flat with a natural return and barline reset.",
+    timeSignature: [4, 4],
+    measureEnds: [4, 8, 12],
+    showNoteNames: true,
+    notes: ["F♯4", "F♯4", "F4", "F4", "F♯4", "F♯4", "F4", "F4", "B♭4", "B4", "B♭4", "B♭4"].map((note) => ({ note, value: "quarter" })),
+  }, documentStub);
+  const elements = collectStubElements(diagram);
+  const displayedAccidentals = elements.filter(({ attributes }) => attributes.class === "staff-accidental").map(({ text }) => text);
+  assert.deepEqual(displayedAccidentals, ["♯", "♮", "♯", "♮", "♭", "♮", "♭"]);
+  assert.deepEqual(elements.filter(({ attributes }) => attributes.class === "staff-note-label").map(({ text }) => text).filter((text) => /[♯♭]/.test(text)), ["F♯4", "F♯4", "F♯4", "F♯4", "B♭4", "B♭4", "B♭4"]);
 });
 
 test("Mary score groups one measure per staff and keeps finger labels compact", () => {

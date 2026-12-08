@@ -7,24 +7,23 @@ import { songs } from "../content/music.js";
 import { buildStaffDiagramModel } from "../src/components/staff-diagram.js";
 import { buildMelodyExerciseFromSong, buildMusicalExerciseModel, buildOctaveExerciseFromSong } from "../src/components/musical-exercise.js";
 
-test("Practice Studio has 24 unique entries across seven populated categories", () => {
-  assert.equal(practiceEntries.length, 24);
-  assert.equal(new Set(practiceEntries.map(({ id }) => id)).size, 24);
-  assert.deepEqual(practiceCategories.map(({ id }) => practiceEntries.filter((entry) => entry.category === id).length), [4, 4, 5, 3, 2, 3, 3]);
+test("Practice Studio has 36 unique entries across seven populated categories", () => {
+  assert.equal(practiceEntries.length, 36);
+  assert.equal(new Set(practiceEntries.map(({ id }) => id)).size, 36);
+  assert.deepEqual(practiceCategories.map(({ id }) => practiceEntries.filter((entry) => entry.category === id).length), [8, 4, 8, 4, 2, 6, 4]);
   assert.ok(practiceEntries.every(({ title, difficulty, duration, objective, instructions, route }) => title && difficulty && duration && objective && instructions && route.startsWith("./entry/?id=")));
   assert.ok(practiceEntries.every(({ lessonIds }) => lessonIds.length && lessonIds.every((id) => lessons.some((lesson) => lesson.id === id))));
   assert.ok(practiceEntries.every(({ category }) => practiceCategories.some((item) => item.id === category)));
   assert.equal(getPracticeEntry("does-not-exist"), undefined);
 });
 
-test("five sight-reading entries use only allowed pitches, values, and complete 4/4 measures", () => {
-  const entries = practiceEntries.filter(({ category }) => category === "sight-reading");
-  assert.equal(entries.length, 5);
-  const allowed = new Set(["C4", "D4", "E4", "F4", "G4"]);
-  const beats = { quarter: 1, half: 2, whole: 4 };
+test("sight-reading entries use supported pitch spellings and complete 4/4 measures", () => {
+  const entries = practiceEntries.filter(({ category, staff }) => category === "sight-reading" && staff);
+  assert.equal(entries.length, 7);
+  const allowed = /^[A-G][#b♯♭]?[45]$/;
   for (const entry of entries) {
     const model = buildStaffDiagramModel(entry.staff);
-    assert.ok(entry.staff.notes.every(({ note, value }) => allowed.has(note) && Object.hasOwn(beats, value)));
+    assert.ok(entry.staff.notes.every(({ note }) => allowed.test(note)));
     assert.ok(entry.staff.notes.every(({ finger }) => Number.isInteger(finger) && finger >= 1 && finger <= 5));
     const boundaries = [0, ...entry.staff.measureEnds];
     assert.equal(entry.staff.measureEnds.at(-1), model.totalBeats);
@@ -35,8 +34,8 @@ test("five sight-reading entries use only allowed pitches, values, and complete 
 
 test("songbook references canonical beginner songs and validates measure durations", () => {
   const songEntries = practiceEntries.filter(({ category }) => category === "songbook");
-  assert.equal(songEntries.length, 3);
-  assert.deepEqual(songEntries.map(({ songId }) => songId), ["mary-had-a-little-lamb", "hot-cross-buns", "ode-to-joy"]);
+  assert.equal(songEntries.length, 4);
+  assert.deepEqual(songEntries.map(({ songId }) => songId), ["mary-had-a-little-lamb", "hot-cross-buns", "ode-to-joy", "twinkle-twinkle-little-star"]);
   for (const entry of songEntries) {
     const song = getSongForPractice(entry);
     assert.equal(song, songs[entry.songId]);
@@ -75,8 +74,8 @@ test("Songbook octave mode creates aligned RH and LH parts for all canonical son
         const lh = aligned.alignedPairs[beat].lh;
         assert.equal(rh.note, `${event.note}4`);
         assert.equal(lh.note, `${event.note}3`);
-        assert.equal(rh.finger, { C: 1, D: 2, E: 3, F: 4, G: 5 }[event.note]);
-        assert.equal(lh.finger, { C: 5, D: 4, E: 3, F: 2, G: 1 }[event.note]);
+        assert.equal(rh.finger, event.fingers?.right ?? { C: 1, D: 2, E: 3, F: 4, G: 5, A: 5 }[event.note]);
+        assert.equal(lh.finger, event.fingers?.left ?? { C: 5, D: 4, E: 3, F: 2, G: 1, A: 1 }[event.note]);
         assert.equal(rh.onset, true);
         assert.equal(lh.onset, true);
         assert.equal(rh.action, previousRh === rh.note ? "repeat" : "new");
