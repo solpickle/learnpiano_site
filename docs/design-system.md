@@ -37,7 +37,7 @@ The shared lesson reader uses a compact, centered column with a chapter breadcru
 
 Keep Home compact and course-centered: a short welcome, a clear learning-journey feature with a simple keyboard illustration, seven vertically stacked chapter rows, and a small Explore music preview. Treat the keyboard illustration as a static orientation cue, not an interactive widget. Planned lessons and references must be labelled clearly.
 
-Use one shared four-destination navigation component. On desktop it sits in the header; on mobile the same navigation adapts to a compact bottom bar with an icon and visible text label for each destination. Do not introduce a separate tablet navigation pattern.
+Use one shared five-destination navigation component: Home, Learn, Practice, Explore, and My Learning. On desktop it sits in the header; on mobile the same navigation adapts to a compact bottom bar with an icon and visible text label for each destination. Keep the five touch targets comfortably sized at 360px. Do not introduce a separate tablet navigation pattern.
 
 ## Step 03 diagram and practice additions
 
@@ -53,4 +53,13 @@ Five-finger patterns and melody cells use the existing powder-blue and sage surf
 
 ## Step 06 two-hand exercises
 
+
 Keep left-hand events sage and right-hand events powder blue, with explicit text labels for each hand. Align the hands in a semantic beat table. A new or repeated note shows its pitch and finger; repeated notes also say “Press again.” A held continuation uses a dash plus “Hold” and accessible text explaining that no new press occurs. A rest is labelled “Rest” distinctly. Use native disclosure controls for optional variations and full song measures so long assignments stay easy to scan on mobile. The combined keyboard diagram uses note/octave labels and finger markers in addition to color. Practice & Homework remains a static optional suggestion; do not add stored checklists or completion tracking.
+
+## Step 07 Practice Studio and active V1 curriculum
+
+Practice Studio is a clean musical workbook and an independent destination, not an eighth chapter or progress dashboard. Use compact cards with a clear objective, suggested difficulty and time, then open an individual exercise in the centered reading column. Keep all seven categories useful and non-empty. Avoid timers, scores, checklists, completion indicators, sidebars, or stored practice state.
+
+Reuse the Chapter 1 keyboard and aligned exercise renderers, the static C4–G4 treble staff component, and canonical song data. Sight-reading assistance is optional and independent: note names and finger numbers begin hidden and can be revealed separately. Keep staff phrases short, measures valid, and all labels legible at narrow mobile widths. For songs, offer only variations that fit the learner's current notes and rhythms; label simplified arrangements and original bass support clearly. Creative prompts are invitations with examples, not questions with one correct answer. Suggested homework sessions link existing practice entries and have no countdown or completion tracking.
+
+Keep the active course manifest at 24 entries while exactly the existing six Chapter 1 lessons remain published. The expanded 52-topic outline belongs in a clearly labelled post-V1 backlog and must not affect active denominators. Every future chapter milestone should contribute corresponding physical practice entries.
