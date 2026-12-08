@@ -50,9 +50,33 @@ export const hotCrossBuns = Object.freeze({
   measures: toMeasures(hotCrossMeasures),
 });
 
+const odeToJoyMeasures = [
+  ["E", "E", "F", "G"],
+  ["G", "F", "E", "D"],
+  ["C", "C", "D", "E"],
+  [{ note: "E", beats: 2 }, { note: "D", beats: 2 }],
+  ["E", "E", "F", "G"],
+  ["G", "F", "E", "D"],
+  ["C", "C", "D", "E"],
+  [{ note: "D", beats: 2 }, { note: "C", beats: 2 }],
+];
+
+export const odeToJoy = Object.freeze({
+  id: "ode-to-joy",
+  title: "Ode to Joy",
+  version: "Simplified beginner melody in C major, 4/4",
+  timeSignature: [4, 4],
+  phrases: [
+    { title: "Phrase 1 · Measures 1–4", measureNumbers: [1, 2, 3, 4] },
+    { title: "Phrase 2 · Measures 5–8", measureNumbers: [5, 6, 7, 8] },
+  ],
+  measures: toMeasures(odeToJoyMeasures),
+});
+
 export const songs = Object.freeze({
   [maryHadALittleLamb.id]: maryHadALittleLamb,
   [hotCrossBuns.id]: hotCrossBuns,
+  [odeToJoy.id]: odeToJoy,
 });
 
 export const getSong = (id) => songs[id];

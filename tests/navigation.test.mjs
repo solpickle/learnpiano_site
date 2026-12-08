@@ -11,28 +11,30 @@ import { lessonContentById } from "../content/lessons/index.js";
 import { buildKeyboardDiagramModel } from "../src/components/keyboard-diagram.js";
 import { createNaturalNotePicker } from "../src/components/note-recognition.js";
 
-test("all four app destinations are linked from the homepage and share navigation", async () => {
-  const paths = ["../index.html", "../learn/index.html", "../explore/index.html", "../my-learning/index.html"];
+test("all five app destinations are linked from the homepage and share navigation", async () => {
+  const paths = ["../index.html", "../learn/index.html", "../practice/index.html", "../explore/index.html", "../my-learning/index.html"];
   const nav = [
-    { page: "index.html", links: ["./index.html", "./learn/index.html", "./explore/index.html", "./my-learning/index.html"] },
-    { page: "learn/index.html", links: ["../index.html", "./index.html", "../explore/index.html", "../my-learning/index.html"] },
-    { page: "explore/index.html", links: ["../index.html", "../learn/index.html", "./index.html", "../my-learning/index.html"] },
-    { page: "my-learning/index.html", links: ["../index.html", "../learn/index.html", "../explore/index.html", "./index.html"] },
+    { page: "index.html", links: ["./index.html", "./learn/index.html", "./practice/index.html", "./explore/index.html", "./my-learning/index.html"] },
+    { page: "learn/index.html", links: ["../index.html", "./index.html", "../practice/index.html", "../explore/index.html", "../my-learning/index.html"] },
+    { page: "practice/index.html", links: ["../index.html", "../learn/index.html", "./index.html", "../explore/index.html", "../my-learning/index.html"] },
+    { page: "explore/index.html", links: ["../index.html", "../learn/index.html", "../practice/index.html", "./index.html", "../my-learning/index.html"] },
+    { page: "my-learning/index.html", links: ["../index.html", "../learn/index.html", "../practice/index.html", "../explore/index.html", "./index.html"] },
   ];
   const html = await Promise.all(nav.map(({ page }) => readFile(new URL(`../${page}`, import.meta.url), "utf8")));
   for (const path of paths) assert.ok(html[0].includes(`href="${path.replace("../", "./")}"`), `homepage links ${path}`);
   for (const [index, page] of html.entries()) {
     assert.match(page, /aria-label="Main navigation"/);
     assert.match(page, /class="main-nav"/);
-    for (const [linkIndex, label] of ["Home", "Learn", "Explore", "My Learning"].entries()) {
+    for (const [linkIndex, label] of ["Home", "Learn", "Practice", "Explore", "My Learning"].entries()) {
       assert.ok(page.includes(`href="${nav[index].links[linkIndex]}"`), `${nav[index].page} links to ${label}`);
       assert.ok(page.includes(`<span>${label}</span>`), `${nav[index].page} labels ${label} navigation`);
     }
     assert.match(page, /aria-current="page"/);
   }
   assert.match(html[1], /id="curriculum"/);
-  assert.match(html[2], /id="explore-topics"/);
-  assert.match(html[3], /id="learning-empty"/);
+  assert.match(html[3], /id="explore-topics"/);
+  assert.match(html[4], /id="learning-empty"/);
+  assert.match(html[2], /id="practice-categories"/);
   const lesson = await readFile(new URL("../lessons/keyboard-01/index.html", import.meta.url), "utf8");
   assert.match(lesson, /data-lesson-id="keyboard-01"/);
   assert.match(lesson, /\.\.\/\.\.\/src\/lesson-page\.js/);
@@ -55,7 +57,7 @@ test("all four app destinations are linked from the homepage and share navigatio
 
 test("static relative page and asset paths resolve under a repository subpath", async () => {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "lessons/keyboard-01/index.html", "lessons/keyboard-02/index.html", "lessons/keyboard-03/index.html", "lessons/keyboard-04/index.html", "lessons/keyboard-05/index.html", "lessons/keyboard-06/index.html"];
+  const pages = ["index.html", "learn/index.html", "explore/index.html", "my-learning/index.html", "practice/index.html", "practice/entry/index.html", "lessons/keyboard-01/index.html", "lessons/keyboard-02/index.html", "lessons/keyboard-03/index.html", "lessons/keyboard-04/index.html", "lessons/keyboard-05/index.html", "lessons/keyboard-06/index.html"];
   for (const page of pages) {
     const source = await readFile(resolve(root, page), "utf8");
     const links = [...source.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);

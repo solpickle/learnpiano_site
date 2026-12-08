@@ -1,47 +1,30 @@
 # LearnPiano roadmap
 
-Steps 01–05 are complete and deployed. Step 06 is the current approved implementation and review scope. Read [AGENTS.md](AGENTS.md) before working; do not begin Step 07.
+Steps 01–06 establish the deployed foundation and six published Chapter 1 lessons. Step 07 is the current review scope: a compact 24-lesson V1 plan and Practice Studio. Read [AGENTS.md](AGENTS.md) before work. Do not start Step 08 until Step 07 is reviewed and the next scope is approved.
 
-1. **Step 01 — Project foundation and homepage**: standalone project, destinations, 52 lesson outlines, progress data shape, docs, tests, Pages workflow. *(Complete; live.)*
-2. **Step 02 — Reusable lesson structure and first lesson**: shared reader and first keyboard lesson, `keyboard-01`. *(Complete; merged and live.)*
-3. **Step 03 — Keyboard orientation and note names** *(Complete; merged and live.)*
-4. **Step 04 — Fingering and physical piano technique** *(Merged and deployed.)*
-5. **Step 05 — Five-finger exercises and basic notation** *(Merged and deployed.)*
-6. **Step 06 — First two-hand exercises and Chapter 1 completion** *(Implemented on `feat/step-06-two-hand-exercises`; open PR for review, not deployed.)*
-7. **Step 07 — Semitones, whole tones and intervals**
-8. **Step 08 — Major and minor scales**
-9. **Step 09 — Rhythm and notation foundations**
-10. **Step 10 — Introduction to chords**
-11. **Step 11 — Chord construction and inversions**
-12. **Step 12 — Two-hand coordination and accompaniment**
-13. **Step 13 — Reading music**
-14. **Step 14 — Harmony and chord progressions**
-15. **Step 15 — Expression and musical independence**
+1. **Step 01 — Project foundation and homepage** — Complete; deployed.
+2. **Step 02 — Reusable lesson structure and first lesson** — Complete; deployed.
+3. **Step 03 — Keyboard orientation and note names** — Complete; deployed.
+4. **Step 04 — Fingering and physical piano technique** — Complete; deployed.
+5. **Step 05 — Five-finger exercises and basic notation** — Complete; deployed.
+6. **Step 06 — First two-hand exercises and Chapter 1 completion** — Complete; merged; six Chapter 1 lessons deployed.
+7. **Step 07 — Practice Studio and V1 curriculum restructuring** — Current PR: make 24 active lesson outlines, preserve the expanded 52-topic plan as a separate post-V1 backlog, and add the initial practice library.
+8. **Step 08 — Chapter 2: The Language of Notes, with matching practice** — Semitones and whole tones, accidentals and intervals; major and minor scales; rhythm and musical time. Add interval, scale, and rhythm exercises to Practice Studio.
+9. **Step 09 — Chapter 3: Discover Chords, with matching practice** — Major/minor triads, chord families and inversions, block chords and arpeggios. Add chord construction, inversion, and arpeggio exercises.
+10. **Step 10 — Chapter 4: Two Hands, One Music, with matching practice** — Melody and accompaniment, accompaniment patterns, independent hands. Add aligned two-hand and accompaniment exercises.
+11. **Step 11 — Chapter 5: Reading Music, with matching practice** — Both clefs, the grand staff, written-music symbols, and a complete score. Add bass-clef and grand-staff sight-reading.
+12. **Step 12 — Chapter 6: Understanding Harmony, with matching practice** — Chords within a key, harmonic roles and cadences, harmonising and transposing melodies. Add progressions and harmonisation assignments.
+13. **Step 13 — Chapter 7: Play with Expression, with matching practice** — Dynamics, articulation, phrasing, listening, ear training, improvisation, composition, and arrangement. Add expressive and creative practice.
+14. **Step 14 — V1 final review, consolidation and release** — Check educational accuracy, accessibility, responsive behavior, navigation, progress compatibility, documentation, and deployment.
 
-These are planning milestones and may be split into smaller PRs. Future work remains subject to user approval.
+Future milestones normally implement one compact chapter and its corresponding physical practice in one focused PR. Do not split every small musical idea into a separate milestone. The aim is a balanced, useful V1, not exhaustive coverage. Approximately 60–65 practice entries by V1 is a quality-dependent guide, not a quota.
 
-## Step 01 status
+## Current V1 structure
 
-The foundation and first five lessons are merged and deployed on `main`. Step 06 adds `keyboard-06`, bringing the review branch to six published lessons and leaving 46 manifest entries planned. Pages is live at [https://solpickle.github.io/learnpiano_site/](https://solpickle.github.io/learnpiano_site/). The successful Step 05 deploy is [Actions run 47701045230](https://github.com/solpickle/learnpiano_site/actions/runs/47701045230).
+The active curriculum manifest contains 24 entries across the original seven chapters. Six existing Chapter 1 lessons remain published and keep their IDs, routes, content, and progress behavior; 18 active outlines remain planned. The original 52-topic detailed outline is preserved in [docs/post-v1-curriculum-backlog.md](docs/post-v1-curriculum-backlog.md), outside the active course denominator.
 
-## Step 02 status
+Practice Studio is a permanent destination rather than an eighth chapter. It starts with 24 entries: Finger Gym (4), Two-Hand Practice (4), Sight-Reading (5), Songbook (3), Chords & Accompaniment (2), Create Music (3), and Homework (3). Later chapter milestones should extend its exercises alongside course content.
 
-The first lesson uses `keyboard-01` and the shared reader, keyboard diagram, self-check/reflection controls, bookmark, and local progress schema. It is merged and live.
+## Publication and review
 
-Responsive scope is mobile and desktop only. Use shared styles and minimal breakpoints; no tablet-specific layout or dedicated iPad check is required. Step 03 is live.
-
-## Step 03 status
-
-`keyboard-02` is live with natural-note landmarks, pitch direction, octave labels, C4/Middle C guidance, optional swara context, five piano explorations, five self-checks, and optional note-recognition practice. It extends the shared SVG diagram and renderer.
-
-## Step 04 status
-
-keyboard-03 adds finger numbering, comfortable posture, relaxed technique, black-key and five-finger exercises, optional aligned two-hand patterns, a short Mary Had a Little Lamb phrase and static Practice & Homework. It is merged and deployed; see the deployment link above.
-
-## Step 05 status
-
-Step 05 added keyboard-04 (five-finger patterns and two beginner songs) and keyboard-05 (first C4–G4 treble staff reading), with shared song data and static diagrams. It is merged and deployed.
-
-## Step 06 status
-
-This review branch adds `keyboard-06` (two-hand positions, parallel and contrary motion, clear onset/hold/rest semantics, simple bass patterns, aligned versions of the existing Mary Had a Little Lamb and Hot Cross Buns material, a voluntary practice plan, and Chapter 1 readiness review links). It preserves the shared song data and progress schema, does not auto-complete lessons, and leaves Chapter 2 lessons planned. PR review is pending; this branch is not merged or deployed.
+Only changes merged to `main` are published by GitHub Actions. A feature branch or open PR is not live. Leave implementation PRs open for review and unmerged unless the user explicitly authorizes a merge.

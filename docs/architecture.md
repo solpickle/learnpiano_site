@@ -2,29 +2,39 @@
 
 ## Runtime
 
-LearnPiano is a buildless static site: semantic HTML pages load CSS and vanilla JavaScript ES modules directly. Serve the project root over HTTP; there is no compile step, dependency installation, backend, or authentication.
+LearnPiano is a buildless static site. Semantic HTML pages load CSS and vanilla JavaScript ES modules directly. Serve the root over HTTP; there is no compile step, dependency installation, backend, or authentication.
 
 ## Project structure
 
-- `index.html` — Home.
-- `learn/index.html`, `explore/index.html`, `my-learning/index.html` — the three other destinations.
-- `content/curriculum.js` — the single source for chapter/lesson identifiers, order, objectives, availability, and Explore topics.
-- `content/lessons/` — lesson prose and teaching data keyed to existing curriculum IDs.
-- `src/` — small page controllers, a reusable lesson renderer, keyboard diagram component, technique-diagram component, musical-exercise component, practice/homework renderer, optional note-recognition practice component, self-check helper, and versioned progress helpers.
-- `lessons/<lesson-id>/` — stable, directly navigable lesson entry pages that load shared rendering code and styles via relative paths.
-- `styles/` — shared design tokens and components, with page stylesheets.
-- `tests/` — Node's built-in test-runner checks.
-- `docs/` — product, curriculum, design, and architecture notes.
-- `.github/workflows/pages.yml` — publish the repository root through GitHub Pages Actions.
+- `index.html`, `learn/`, `practice/`, `explore/`, `my-learning/` — five primary destinations.
+- `content/curriculum.js` — active 24-entry chapter/lesson manifest, availability, and Explore topics.
+- `content/lessons/` — lesson teaching data keyed to stable identifiers.
+- `content/music.js` — canonical note-and-duration data for shared beginner melodies.
+- `content/practice.js` — Practice Studio category metadata and entries, including references to lessons and repertoire.
+- `lessons/<id>/` — stable lesson routes for published entries.
+- `src/practice.js` and existing page controllers — direct DOM-based view rendering.
+- `src/components/` — reusable keyboard, staff, musical exercise, technique, homework and recognition components.
+- `src/progress.js` — versioned localStorage progress helpers.
+- `styles/` — shared design tokens/components and destination stylesheets.
+- `tests/` — Node built-in test coverage.
+- `docs/post-v1-curriculum-backlog.md` — archived expanded 52-topic curriculum, kept separate from active counts.
+- `.github/workflows/tests.yml` — run tests, syntax checks, and whitespace checks on PRs and `main`.
+- `.github/workflows/pages.yml` — deploy repository root through GitHub Pages Actions.
 
-Local asset and page links are relative, so the site works at the repository Pages subpath. Browser progress uses a versioned localStorage object: self-reported lesson states, guided-course position, and bookmarks. The reader validates stored fields and falls back to empty state when storage is unavailable or corrupt.
+Relative links keep both application routes and assets working under the `/learnpiano_site/` Pages subpath. Browser progress remains the existing versioned object for lesson states, guided course position, and bookmarks. Practice browsing and recommendation links do not change it.
 
-Only lessons marked `published` in the curriculum can be opened. Home, Learn, and My Learning link published lessons directly to their stable route; planned entries are plain text. Opening a lesson from a direct course link or reference does not change the guided course position. The Home learning-journey action records the selected lesson as the guided position; this keeps exploration independent from course resumption. Opening a lesson does not infer learning state. The lesson renderer reads/writes the existing progress schema through `src/progress.js`.
+## Practice Studio data and rendering
 
-## Incremental extensions
+`content/practice.js` is the single registry for the 24 initial practice entries and seven non-empty categories. An entry carries an ID, route, category, difficulty, suggested duration, objective, relevant lesson IDs, instructions, and a reusable exercise, staff phrase, song reference, creative prompt, or homework references as appropriate. The registry imports existing Chapter 1 exercise data and canonical songs instead of retranscribing them.
 
-Keep course data independent from page rendering. Lessons can refer to small, replaceable keyboard diagrams, notation views, short audio examples, or practice prompts when needed. Static keyboard diagrams are created by a shared SVG component; it uses labels and captions as well as color. Step 03 adds semantic natural-note and octave variants, plus standalone note-recognition practice. Step 04 adds finger markers, compact technique illustrations, semantic exercise tables and an untracked static practice plan. Step 05 keeps song events in `content/music.js`, renders short keyboard exercises with a reusable static component, and draws limited C4–G4 treble staves with a small SVG component. Step 06 extends the shared exercise renderer with independent RH/LH event streams, validated against common measure durations and expanded into simultaneous onsets, repeated presses, sustain continuations, and rests. Mary Had a Little Lamb and Hot Cross Buns remain sourced from the existing song data; accompaniment events stay in the lesson module. Align keyboard, staff and fingering representations with shared source data wherever practical. Do not create a general music engine in anticipation of future work.
+`practice/index.html` renders grouped catalogue cards. `practice/entry/index.html` reads a stable `id` query parameter and selects the matching renderer. Physical-practice visits do not set a course position, learning state, bookmark, or completion record. Sight-reading uses the existing C4–G4 treble SVG and two independent, initially hidden assistance toggles; no answer or performance quiz is required. Song entries use the shared song registry and the established musical exercise component. Homework references existing entries rather than duplicating their content; suggested minutes are not timed or tracked.
+
+## Existing lesson and exercise rendering
+
+Only lessons marked `published` are navigable. Home, Learn, and My Learning link to their stable routes; planned lessons remain plain text. Direct lesson exploration does not move guided course position; explicit home journey and next-lesson actions retain their established behavior.
+
+Lessons use a shared data-driven renderer. Small visual modules remain replaceable and scoped: static keyboard diagrams, limited treble C4–G4 staff views, hand/posture SVGs, aligned beat tables, and optional homework suggestions. The exercise renderer distinguishes new onsets, repeated presses, holds and rests in both text and accessible markup. It is not a general notation or audio engine.
 
 ## Validation and deployment
 
-Run `node --test tests/*.test.mjs`, syntax-check JavaScript modules with `node --check`, and run `git diff --check`. Preview over local HTTP when allowed. Pages deploys from `main` through Actions; verify a successful run and public URL before reporting deployment.
+Run `npm test`, `node --check` on JavaScript modules, and `git diff --check`. Preview over local HTTP where available. GitHub Pages deploys `main` through Actions; an open PR is not deployed. Verify the workflow and public URL after a reviewed merge.
