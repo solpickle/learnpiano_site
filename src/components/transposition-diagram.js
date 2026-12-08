@@ -62,4 +62,3 @@ export function createTranspositionDiagram(config, song, doc = globalThis.docume
   }
   return figure;
 }
-
