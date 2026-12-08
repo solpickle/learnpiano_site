@@ -112,6 +112,8 @@ test("Step 06 aligns independent hand parts and distinguishes presses, holds, an
 
   const sameMelody = buildMusicalExerciseModel(exerciseAt("same-melody"))[0].measures[0];
   assert.equal(sameMelody.totalBeats, 5);
+  assert.equal(sameMelody.unitLabel, "Pattern");
+  assert.match(keyboard06.sections.find(({ id }) => id === "same-melody").paragraphs.join(" "), /five-beat coordination pattern.*not a conventional 4\/4 measure/i);
   assert.deepEqual(sameMelody.alignedPairs.map(({ rh, lh }) => [rh.note, lh.note, rh.finger, lh.finger]), [
     ["C4", "C3", 1, 5], ["D4", "D3", 2, 4], ["E4", "E3", 3, 3], ["D4", "D3", 2, 4], ["C4", "C3", 1, 5],
   ]);

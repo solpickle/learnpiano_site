@@ -44,6 +44,7 @@ function buildIndependentHandsModel(exercise) {
       const leftHand = expandHandMeasure(measure.leftHand, "left", previousNotes, measureBeats, measure.number);
       return {
         number: measure.number,
+        unitLabel: measure.beatsPerMeasure ? "Pattern" : "Measure",
         totalBeats: measureBeats,
         alignedPairs: Array.from({ length: measureBeats }, (_, index) => ({ beat: index + 1, rh: rightHand[index], lh: leftHand[index] })),
       };
@@ -172,10 +173,10 @@ function renderIndependentHands(variation, parent, doc) {
       for (const measure of selected) {
         const measureBlock = doc.createElement("section");
         measureBlock.className = "exercise-measure independent-hands-measure";
-        measureBlock.append(createCell(doc, "h5", `Measure ${measure.number}`));
+        measureBlock.append(createCell(doc, "h5", `${measure.unitLabel} ${measure.number}`));
         const table = doc.createElement("table");
         table.className = "exercise-table independent-hands-table";
-        table.setAttribute("aria-label", `Measure ${measure.number}, ${measure.totalBeats} beats, right and left hand`);
+        table.setAttribute("aria-label", `${measure.unitLabel} ${measure.number}, ${measure.totalBeats} beats, right and left hand`);
         const head = doc.createElement("thead");
         const headingRow = doc.createElement("tr");
         headingRow.append(createCell(doc, "th", "Hand", "col"));

@@ -82,9 +82,9 @@ export const keyboard06 = {
     },
     {
       id: "same-melody", number: 3, title: "Both hands playing the same melody",
-      paragraphs: ["Start with three distinct note names. Both hands play C–D–E–D–C at the same time, one octave apart. C4 and C3 are the same note name in different octaves; they are not identical absolute pitches.", "Practise right hand alone, then left hand alone. When each part feels clear, try them together at a comfortable pace. Repeat without trying to increase speed. The beat grid marks where each hand presses a new key."],
+      paragraphs: ["Start with three distinct note names. Both hands play C–D–E–D–C at the same time, one octave apart. This is a five-beat coordination pattern, with one note on each beat; it is not a conventional 4/4 measure. C4 and C3 are the same note name in different octaves; they are not identical absolute pitches.", "Practise right hand alone, then left hand alone. When each part feels clear, try them together at a comfortable pace. Repeat without trying to increase speed. The beat grid marks where each hand presses a new key."],
       component: "musical-exercise",
-      exercise: exercise("One beat per note. The hands begin each note together, using the same melodic shape one octave apart.", [{
+      exercise: exercise("Five beats · one beat per note. This short coordination pattern is not a 4/4 measure. The hands begin each note together, using the same melodic shape one octave apart.", [{
         label: "Same melody · one octave apart",
         measures: [measure(events(["C", "D", "E", "D", "C"], "right"), events(["C", "D", "E", "D", "C"], "left"), 1, 5)],
       }]),
